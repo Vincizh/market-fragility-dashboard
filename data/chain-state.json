@@ -1,7 +1,7 @@
 {
  "v": 1,
  "current": {
-  "when": "2026-12-02T09:56Z",
+  "when": "2026-12-02T17:40Z",
   "level": "elevated",
   "stages": {
    "backdrop": "confirmed",
@@ -10,7 +10,7 @@
    "transmission": "quiet",
    "amplification": "quiet"
   },
-  "fsi": 65.2,
+  "fsi": 65.6,
   "fsi_state": "watch"
  },
  "events": [
