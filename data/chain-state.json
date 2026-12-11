@@ -1,16 +1,16 @@
 {
  "v": 1,
  "current": {
-  "when": "2026-12-11T04:01Z",
-  "level": "elevated",
+  "when": "2026-12-11T20:51Z",
+  "level": "stress",
   "stages": {
    "backdrop": "confirmed",
    "repo": "partial",
-   "reserves": "partial",
-   "transmission": "partial",
+   "reserves": "quiet",
+   "transmission": "confirmed",
    "amplification": "confirmed"
   },
-  "fsi": 65.7,
+  "fsi": 64.1,
   "fsi_state": "watch"
  },
  "events": [
@@ -491,6 +491,30 @@
    "kind": "stage",
    "key": "amplification",
    "from": "quiet",
+   "to": "confirmed",
+   "worse": true
+  },
+  {
+   "when": "2026-12-11T20:51Z",
+   "kind": "level",
+   "key": "level",
+   "from": "elevated",
+   "to": "stress",
+   "worse": true
+  },
+  {
+   "when": "2026-12-11T20:51Z",
+   "kind": "stage",
+   "key": "reserves",
+   "from": "partial",
+   "to": "quiet",
+   "worse": false
+  },
+  {
+   "when": "2026-12-11T20:51Z",
+   "kind": "stage",
+   "key": "transmission",
+   "from": "partial",
    "to": "confirmed",
    "worse": true
   }
