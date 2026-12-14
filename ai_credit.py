@@ -16,7 +16,7 @@ import requests
 
 BASE = "https://kgc0418-tdw-data-0.s3.amazonaws.com/sec/eod"
 OUTPUT = Path("data/ai-credit.json")
-VERSION = 5
+VERSION = 6
 MAX_AGE = 7
 
 # Exact legal reference names, not a fuzzy ticker search. Related issuers
@@ -69,14 +69,37 @@ ISSUERS = {k: {"id": k, "name": n, "group": g, "ccy": "JPY" if k == "9984" else 
 ALIASES = {norm(alias): k for entries in GROUPS.values() for k, _, names in entries for alias in names.split("|")}
 
 
+def gap_status(points, audit, cutoff, asof):
+    """Summarize only dates and rejection codes. Never display stale prices."""
+    points = [p for p in points if p["d"] <= asof]
+    priced = [p for p in points if p.get("reported") is not None or p.get("pay") is not None]
+    last = points[-1]["d"] if points else None
+    result = {"lastTrade": last, "lastSpread": priced[-1]["d"] if priced else None,
+              "tradeDays": len(points)}
+    if last and (last >= cutoff or not priced):
+        reason = audit.get("unpriced", {}) if audit else {}
+        result.update(status="unpriced", reasons=reason.get("codes", []) if reason.get("date")==last else [])
+    elif priced:
+        result.update(status="expired")
+    elif audit is None:
+        result.update(status="unknown")
+    elif audit.get("excluded"):
+        result.update(status="excluded", reasons=sorted(audit["excluded"]),
+                      lastMatch=max(audit["excluded"].values()))
+    else:
+        result.update(status="unmatched")
+    return result
+
+
 def current_view(snapshot, asof):
     """Only expose current series, without shortening their history or editing the cache."""
     cutoff = (asof - timedelta(days=MAX_AGE)).isoformat()
-    series = {}
+    series, gaps = {}, {}
     for key in ISSUERS:
         points = snapshot["series"].get(key, [])
         recent = [p for p in points if cutoff <= p["d"] <= asof.isoformat()]
         if not any(p.get("reported") is not None or p.get("pay") is not None for p in recent):
+            gaps[key] = gap_status(points, snapshot.get("screen", {}).get(key), cutoff, asof.isoformat())
             continue
         allowed = {"d", "trades"}
         for field in ("reported", "pay", "receive"):
@@ -84,7 +107,7 @@ def current_view(snapshot, asof):
                 allowed.update((field, field+"N"))
         series[key] = [{k: v for k, v in p.items() if k in allowed}
                        for p in points if p["d"] <= asof.isoformat()]
-    return {**snapshot, "series": series, "issuers": [ISSUERS[k] for k in series],
+    return {**snapshot, "series": series, "gaps": gaps, "issuers": [ISSUERS[k] for k in series],
             "coverage": {g: [i["id"] for i in ISSUERS.values() if i["group"] == g]
                          for g in GROUPS}, "roster": ISSUERS,
             "asof": asof.isoformat(), "maxAge": MAX_AGE}
@@ -118,12 +141,16 @@ def rows(path):
                     "Other payment amount", "Other payment type", "Other payment currency", "Package indicator"]
         if not set(required).issubset(header):
             raise ValueError("unexpected DTCC schema")
-        action, fisn = header.index("Action type"), header.index("UPI FISN")
+        action, event = header.index("Action type"), header.index("Event type")
+        underliers = [header.index(n) for n in ("Underlying Asset Name", "UPI Underlier Name")]
         for row in reader:
             if not row:
                 continue
+            # Keep other product types for exclusion diagnostics only. The
+            # pricing sample still requires the exact senior corporate UPI.
             if row[action] in ("CORR", "EROR", "REVI") or (
-                    row[action] == "NEWT" and "CDS Corp SN Sr" in row[fisn]):
+                    row[action] == "NEWT" and row[event] == "TRAD"
+                    and any(norm(row[i]) in ALIASES for i in underliers)):
                 yield dict(zip(header, row))
 
 
@@ -216,22 +243,55 @@ def measures(r, day, years, key):
             implied(coupon, years, rate, accrual - cash/notional))
 
 
-def aggregate(stream, start, end):
+def unpriced_code(r):
+    if r["Spread-Leg 1"]:
+        v = number(r["Spread-Leg 1"])
+        scale = {"3": 10000, "4": 1}.get(r["Spread notation-Leg 1"])
+        if v is None or scale is None or not 10 <= v * scale <= 10000:
+            return "spread_format"
+        return "spread_terms"
+    if r["Other payment type"] != "UFRO" or not number(r["Other payment amount"]):
+        return "no_upfront"
+    if not number(r["Notional amount-Leg 1"]):
+        return "notional"
+    if number(r["Fixed rate-Leg 1"]) not in (.01, .05):
+        return "coupon"
+    return "model"
+
+
+def aggregate(stream, start, end, screen=None):
     grouped, seen = defaultdict(list), set()
+    if screen is not None:
+        screen.update({k: {"excluded": {}} for k in ISSUERS})
     for r in reconcile(stream):
         key = identity(r)
-        if (not key or r["Event type"] != "TRAD" or r["UPI FISN"].strip() != "NA/CDS Corp SN Sr"
-                or r["Package indicator"].upper() != "FALSE"
-                or r.get("Non-standardized term indicator", "").upper() == "TRUE"
-                or r["Notional currency-Leg 1"] != ISSUERS[key]["ccy"]):
+        if not key or r["Event type"] != "TRAD":
             continue
         try:
             day = date.fromisoformat(r["Execution Timestamp"][:10])
-            expiry = date.fromisoformat(r["Expiration Date"][:10])
         except ValueError:
             continue
-        years = (expiry-day).days / 365.25
-        if not start <= day <= end or not 4.5 <= years <= 5.5 or expiry.month not in (3,6,9,12) or expiry.day != 20:
+        if not start <= day <= end:
+            continue
+        reason = None
+        if r["UPI FISN"].strip() != "NA/CDS Corp SN Sr":
+            reason = "product"
+        elif r["Package indicator"].upper() != "FALSE" or r.get("Non-standardized term indicator", "").upper() == "TRUE":
+            reason = "terms"
+        elif r["Notional currency-Leg 1"] != ISSUERS[key]["ccy"]:
+            reason = "currency"
+        else:
+            try:
+                expiry = date.fromisoformat(r["Expiration Date"][:10])
+                years = (expiry-day).days / 365.25
+                if not 4.5 <= years <= 5.5 or expiry.month not in (3,6,9,12) or expiry.day != 20:
+                    reason = "tenor"
+            except ValueError:
+                reason = "expiry"
+        if reason:
+            if screen is not None:
+                rejected = screen[key]["excluded"]
+                rejected[reason] = max(rejected.get(reason, ""), day.isoformat())
             continue
         signature = (key, r["Execution Timestamp"], expiry, r["Notional amount-Leg 1"],
                      r["Fixed rate-Leg 1"], r["Spread-Leg 1"], r["Spread notation-Leg 1"],
@@ -239,7 +299,14 @@ def aggregate(stream, start, end):
         if signature in seen:
             continue
         seen.add(signature)
-        grouped[key, day.isoformat()].append(measures(r, day, years, key))
+        values = measures(r, day, years, key)
+        grouped[key, day.isoformat()].append(values)
+        if screen is not None and values[0] is None and values[1] is None:
+            item = screen[key].get("unpriced", {})
+            if day.isoformat() > item.get("date", ""):
+                item = screen[key]["unpriced"] = {"date":day.isoformat(), "codes":[]}
+            if day.isoformat() == item["date"]:
+                item["codes"] = sorted(set(item["codes"]) | {unpriced_code(r)})
     points = {k: [] for k in ISSUERS}
     for (key, day), group in sorted(grouped.items()):
         item = {"d": day, "trades": len(group)}
@@ -272,10 +339,12 @@ def refresh(folder, output=OUTPUT, today=None):
     if len(missing) > 8 or not paths[end] or (missing and old.get("through") and
             any(d <= old["through"] and d not in old.get("missing", []) for d in missing)):
         raise ValueError("incomplete archive, keeping last successful snapshot")
-    points = aggregate((row for path in paths.values() if path for row in rows(path)), start, end)
+    screen = {}
+    points = aggregate((row for path in paths.values() if path for row in rows(path)), start, end, screen)
     if not all(points[k] for k in ("ORCL","CRWV","9984")):
         raise ValueError("unexpected loss of core coverage")
-    data = dict(version=VERSION, start=start.isoformat(), through=end.isoformat(), missing=missing, series=points)
+    data = dict(version=VERSION, start=start.isoformat(), through=end.isoformat(), missing=missing, series=points,
+                screen=screen)
     output.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False) + "\n")
     return data
 

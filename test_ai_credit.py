@@ -29,6 +29,41 @@ def upfront(**changes):
 
 
 class TestCDS(unittest.TestCase):
+    def test_gap_diagnostics_after_reconciliation(self):
+        screen = {}
+        stream = [trade("1", **{"UPI FISN": "other"}),
+                  trade("2", "EROR", "1"),
+                  trade("3", **{"Underlying Asset Name": "Nebius Group NV", "UPI FISN": "other"}),
+                  trade("4", **{"Underlying Asset Name": "International Business Machines Corp",
+                                "Spread-Leg 1": "60.56"}),
+                  trade("5", **{"Underlying Asset Name": "Google LLC", "Execution Timestamp": "2026-12-01"}),
+                  trade("6", **{"Underlying Asset Name": "Amazon.com Inc"})]
+        series = c.aggregate(stream, date(2026,1,1), date(2026,12,13), screen)
+        self.assertEqual(series, c.aggregate(stream, date(2026,1,1), date(2026,12,13)))
+        view = c.current_view({"series":series, "screen":screen},date(2026,12,14))
+        gaps = view["gaps"]
+        self.assertEqual(gaps["ORCL"]["status"], "unmatched")
+        self.assertEqual(gaps["NBIS"]["status"], "excluded")
+        self.assertEqual(gaps["NBIS"]["reasons"], ["product"])
+        self.assertEqual(gaps["NBIS"]["lastMatch"], "2026-12-09")
+        self.assertEqual(gaps["IBM"]["status"], "unpriced")
+        self.assertEqual(gaps["IBM"]["reasons"], ["spread_format"])
+        self.assertEqual(gaps["GOOGLE"]["status"], "expired")
+        self.assertEqual(gaps["GOOGLE"]["lastSpread"], "2026-12-01")
+        self.assertNotIn("AMZN", gaps)
+        self.assertEqual(set(gaps) | set(view["series"]), set(c.ISSUERS))
+        self.assertEqual(c.current_view({"series":{}},date(2026,12,14))["gaps"]["NBIS"]["status"], "unknown")
+
+    def test_recent_unpriced_trade_never_refreshes_spread(self):
+        snap = {"series":{"IBM":[{"d":"2026-12-01","reported":65,"trades":1},
+                                 {"d":"2026-12-10","trades":2}]}}
+        gap = c.current_view(snap,date(2026,12,14))["gaps"]["IBM"]
+        self.assertEqual((gap["status"],gap["lastSpread"],gap["lastTrade"]),
+                         ("unpriced","2026-12-01","2026-12-10"))
+        self.assertNotIn("reported", gap)
+        snap["series"]["IBM"].append({"d":"2026-12-13","trades":1,"pay":85})
+        self.assertNotIn("IBM", c.current_view(snap,date(2026,12,14))["gaps"])
+
     def test_current_per_measure(self):
         rows = [{"d":"2026-12-06","trades":2,"reported":135,"reportedN":1,"pay":130,"payN":1},
                 {"d":"2026-12-07","trades":1,"pay":136,"payN":1},

@@ -85,14 +85,31 @@ try {
       if(route==='recovery.html') assert(await p.locator('.confirm-counter').isVisible());
       if(route==='health.html') assert(await p.locator('.health-table tr').count()>1);
       if(route==='ai-credit.html'){
-        const {series,asof,issuers}=JSON.parse(await p.locator('#cds-data').textContent());
+        const {series,asof,issuers,roster,gaps}=JSON.parse(await p.locator('#cds-data').textContent());
         const active=(id,f)=>series[id]?.some(row=>row[f]!=null && Date.parse(asof)-Date.parse(row.d)<=7*86400000);
         assert(!series.TSLA && !series.NVDA);
         assert.equal(await p.locator('#cds-screen,#cds table').count(),0);
-        await p.locator('#cds-coverage summary').click();
-        assert.match(await p.locator('#cds-roster').innerText(),/Sharon AI \(SHAZ\)/);
-        assert.match(await p.locator('#cds-roster').innerText(),/SpaceX/);
-        await p.locator('#cds-coverage summary').click();
+        assert(await p.locator('#cds-gaps').isVisible());
+        assert.equal(await p.locator('#cds-detail details[open],#cds-method[open]').count(),0);
+        const shown=await p.locator('#cds-gaps [data-gap]').evaluateAll(nodes=>nodes.map(n=>n.dataset.gap));
+        assert.deepEqual(shown.sort(),Object.keys(gaps).sort());
+        assert.deepEqual([...shown,...Object.keys(series)].sort(),Object.keys(roster).sort());
+        for(const key of shown){
+          const row=p.locator('[data-status="'+gaps[key].status+'"] [data-gap="'+key+'"]');
+          assert(await row.isVisible());
+          assert((await row.innerText()).includes(roster[key].name));
+        }
+        await p.locator('#cds-jump').click();
+        await p.waitForURL('**/ai-credit.html#cds-gaps');
+        for(const key of ['NBIS','SHAZ','SHA']){
+          const id=key==='SHA'?'SHAZ':key;
+          if(!gaps[id])continue;
+          await p.goto(base+route+'#cds-'+key);
+          await p.locator('[data-gap="'+id+'"][aria-current]').waitFor();
+          assert(await p.locator('#cds-detail').isHidden());
+        }
+        await p.goto(base+route+'#cds-gaps');
+        if(issuers.length)await p.locator('#cds-detail').waitFor();
         const buttons=p.locator('#cds-core button, #cds-switch button');
         assert.deepEqual((await buttons.evaluateAll(b=>b.map(k=>k.dataset.key))).sort(),issuers.map(i=>i.id).sort());
         for(const {id} of issuers) assert(active(id,'reported')||active(id,'pay'));

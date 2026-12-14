@@ -1,11 +1,5 @@
 <div id="cds">
-  <div class="cds-meta"><span id="cds-through"></span><a href="#cds-method">Methodology · 口径说明 ↘</a></div>
-  <details id="cds-coverage">
-    <summary>Coverage · 监控范围</summary>
-    <p>Only names with a recent spread or upfront estimate appear on the chart. 只展示近七天有利差或估算值的标的。灰色名称仍在每日筛选，不代表没有信用风险。</p>
-    <div id="cds-roster"></div>
-    <p>Cloud brands and their parent companies are not interchangeable. AWS、Azure 和 Google Cloud 的母公司分别为 Amazon、Microsoft 和 Alphabet。母公司 CDS 反映整家公司的信用风险，不单独衡量云业务。<a href="https://sharonai.com/investors/" target="_blank" rel="noopener">Sharon AI · Nasdaq: SHAZ ↗</a></p>
-  </details>
+  <div class="cds-meta"><span id="cds-through"></span><a id="cds-jump" href="#cds-gaps"></a><a href="#cds-method">Methodology · 口径说明 ↘</a></div>
   <p id="cds-notice" role="status" hidden></p>
   <div id="cds-core"></div>
   <div id="cds-switch" role="group" aria-label="Additional CDS charts"></div>
@@ -42,11 +36,17 @@
       <p id="cds-audit"></p>
     </details>
   </section>
+  <section class="box" id="cds-gaps" aria-labelledby="cds-gap-title">
+    <div class="cds-top"><h2 id="cds-gap-title">Coverage gaps · 未纳入主图</h2><small id="cds-window"></small></div>
+    <p id="cds-gap-summary"></p>
+    <div id="cds-reasons"></div>
+    <p>Missing data does not mean zero risk. 未匹配到记录不代表市场没有成交，也不代表信用风险低。母公司和子公司分开筛选，例如 Alphabet 与 Google LLC、Amazon 与 AWS。</p>
+  </section>
   <details class="box" id="cds-method">
     <summary>Methodology &amp; data quality · 数据质量与计算方法</summary>
     <p id="cds-quality"></p>
     <p>Each view requires an observation no more than seven calendar days old at publication. A trade without a recent reported or modeled spread does not qualify a name. Fresh trades do not refresh old spreads. Active series retain their one-year history.</p>
-    <p>按发布日期逐项筛选，距当日超过七个自然日或没有数据的序列不展示。只有成交笔数、没有近期利差或估算值的公司不展示。Neocloud 按独立参考实体筛选，不用项目贷款或可转债替代公司 CDS。</p>
+    <p>主图只展示距发布日期不超过七个自然日的有效利差或买方支付情景估算值。只有成交笔数不够。Neocloud 按独立参考实体筛选，不用项目贷款或可转债替代公司 CDS。<a href="https://sharonai.com/investors/" target="_blank" rel="noopener">Sharon AI · Nasdaq: SHAZ ↗</a></p>
     <h3>Single-name sample · 参考实体</h3>
     <p>DTCC SEC public credit files, grouped by UTC execution date. NEWT/TRAD only, corporate senior single names, 4.5–5.5 years remaining, quarterly 20th maturities. No packages, novations, explicit non-standard terms or indices. Only one settlement universe per entity, selected by notional currency. Names are matched to a fixed legal-entity alias list. Local labels identify the issuer family, not necessarily the listed parent as reference entity.</p>
     <p>以合约参考实体为准。母公司、经营子公司和融资实体不合并。没有匹配记录可能源于披露范围、名称、币种或期限限制。</p>
