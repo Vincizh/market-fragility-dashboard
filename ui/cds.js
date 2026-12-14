@@ -1,13 +1,12 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById('cds-'+id);
-  const {series,issuers,through,start,asof,missing} = JSON.parse($('data').textContent);
+  const {series,issuers,through,start,asof,missing,maxAge} = JSON.parse($('data').textContent);
   const star = JSON.parse(document.getElementById('desk-data').textContent).icons.star;
   const labels = {reported:'Reported', pay:'Buyer pays', receive:'Buyer receives', trades:'Trades'};
   const core = ['ORCL','CRWV','9984'], day = 86400000;
   const names = Object.fromEntries(issuers.map(i=>[i.id,i]));
   const span = (a,b)=>(Date.parse(a)-Date.parse(b))/day;
-  const stale = d => span(asof,d)>7;
   const usable = (k,f) => (series[k]||[]).filter(p=>Number.isFinite(p[f]));
   const count = f => issuers.filter(i=>usable(i.id,f).length).length;
   const fmt = (v,f='reported')=>v==null?'N/A':v.toLocaleString('en-US',{maximumFractionDigits:f==='trades'?0:1});
@@ -25,20 +24,23 @@
     }
     const pct=pts.length>=20?Math.round(100*pts.reduce((a,p)=>a+(p[f]<value?1:p[f]===value?.5:0),0)/pts.length):null;
     const n=last?.[f==='trades'?'trades':f+'N'];
-    const status=!last?'No data':stale(last.d)?'Stale':n<3?'Thin':'3+ prints';
+    const status=n<3?'Thin':'3+ prints';
     return {pts,last,value,n,status,pct,d5:change(5),d20:change(20)};
   };
   const all=Object.fromEntries(issuers.map(i=>[i.id,Object.fromEntries(Object.keys(labels).map(f=>[f,seriesFor(i.id,f)]))]));
   const preferred=k=>{
     const {reported:r,pay:p}=all[k];
-    if(r.last&&!stale(r.last.d))return 'reported';
-    if(p.last&&(!r.last||p.last.d>r.last.d))return 'pay';
-    return r.last?'reported':'trades';
+    return r.last?'reported':p.last?'pay':'trades';
   };
   const health=span(asof,through)>1?'Stale archive':missing.length?'Partial archive':'DTCC SEC';
-  $('through').textContent=health+' · Through '+through+' UTC · '+count('trades')+' of '+issuers.length+' entities traded · '+count('reported')+' with reported spreads in 1Y';
-  $('quality').textContent=start+' to '+through+' · '+(365-missing.length)+'/365 daily files · '+count('pay')+' entities with at least one buyer-pays scenario. '+(missing.length?'Missing: '+missing.join(', '):'');
-  let selected='ORCL', mode='reported', months=12;
+  const priced=issuers.filter(i=>preferred(i.id)!=='trades').map(i=>i.id);
+  const featured=core.filter(k=>priced.includes(k));
+  const primary=featured[0]||priced[0]||issuers[0]?.id;
+  $('through').textContent=health+' · Through '+through+' UTC · ≤ '+maxAge+' days old · '+count('reported')+' reported · '+(priced.length-count('reported'))+' model only';
+  $('quality').textContent=start+' to '+through+' · '+(365-missing.length)+'/365 daily files · '+count('trades')+' current names with activity. '+(missing.length?'Missing: '+missing.join(', '):'');
+  let selected=primary, mode='reported', months=12;
+  $('detail').hidden=!primary;
+  $('basis').value=count('reported')?'reported':count('pay')?'pay':'trades';
   const color={reported:'#48deca',pay:'#f4be6b',receive:'#b1a0ff',trades:'#80b6ff'};
   const mini = (a,f) => {
     if(!a.length)return '';
@@ -47,7 +49,7 @@
       '<circle cx="'+(3+124*span(p.d,start)/364)+'" cy="'+(40-36*(hi===lo?.5:(p[f]-lo)/(hi-lo)))+'" r="1.6" fill="'+color[f]+'"/>').join('')+'</svg>';
   };
   function cards(){
-    $('core').innerHTML=core.map(k=>{
+    $('core').innerHTML=featured.map(k=>{
       const i=names[k], f=preferred(k), a=all[k][f];
       const title=f==='pay'?'Model · buyer pays':labels[f];
       return '<button data-key="'+k+'" class="box" aria-pressed="'+(k===selected)+'"><span class="core-label">'+escape(i.name)+'<small>'+i.ccy+'</small></span>'+
@@ -108,20 +110,22 @@
     $('issuer').innerHTML='<h2>'+escape(i.name)+'<button data-pin="cds-'+selected+'" class="pin ico">'+star+'</button></h2>'+
       '<small>'+escape(i.id)+' · '+i.ccy+' · 5Y senior CDS · '+escape(i.group)+'</small>';
     document.dispatchEvent(new Event('cds-selected'));
-    document.querySelectorAll('#cds button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+    document.querySelectorAll('#cds button[data-mode]').forEach(b=>{
+      b.hidden=!all[selected][b.dataset.mode].last;
+      b.setAttribute('aria-pressed',b.dataset.mode===mode);
+    });
     $('legend').innerHTML=(model?['pay','receive']:[mode]).map(f=>'<span style="color:'+color[f]+'">● '+labels[f]+(f==='trades'?'':' · bp')+'</span>').join('');
     const stats=[[model?'Model: buyer pays':mode==='trades'?'Latest trades':'Reported 5Y',last?fmt(a.value,mode)+unit(mode):'N/A'],
       ['5D change',signed(a.d5,mode)+(a.d5==null?'':unit(mode))],['20D change',signed(a.d20,mode)+(a.d20==null?'':unit(mode))],
       ['1Y percentile',a.pct==null?'N/A':a.pct+'%'],['Prints on date',a.n??'N/A'],['Days in 1Y',a.pts.length]];
     $('metrics').innerHTML=stats.map(([label,v])=>'<div><small>'+label+'</small><b>'+v+'</b></div>').join('');
-    $('metrics').classList.toggle('cds-muted',a.status==='Stale');
     $('note').textContent=(last?last.d+' · '+a.status+' · ':'')+(model?
       'Model only. Buyer receives on the same day: '+(last?.receive!=null?fmt(last.receive)+' bp':'N/A')+'. 付款方向未知，两种估算均非报价。':
       mode==='trades'?'Eligible trades, including unpriced prints. 成交笔数不代表信用利差。':
-      'Daily median, not a closing quote. '+(last?'不足三笔标为 Thin。':'无合格披露利差。切换模式查看预付款情景或成交活动。'));
+      'Daily median, not a closing quote. 不足三笔标为 Thin。');
     const summary=all[selected];
-    $('audit').textContent=i.reference+' · '+summary.trades.pts.reduce((n,p)=>n+p.trades,0)+' screened prints · '+
-      summary.reported.pts.length+' reported days · '+summary.pay.pts.length+' buyer-pays days · '+summary.receive.pts.length+' buyer-receives days.';
+    $('audit').textContent=i.reference+' · '+summary.trades.pts.reduce((n,p)=>n+p.trades,0)+' screened prints'+
+      ['reported','pay','receive'].filter(f=>summary[f].last).map(f=>' · '+summary[f].pts.length+' '+labels[f]+' days').join('')+'.';
     draw();
   }
   function choose(key,scroll=true,f=null){
@@ -135,10 +139,17 @@
     choose(key,true,f);
   }
   function anchor(){
-    if(location.hash==='#cds-method'){if(!$('issuer').children.length)choose('ORCL',false);$('method').open=true;$('method').scrollIntoView();return;}
+    $('notice').hidden=true;
+    if(location.hash==='#cds-method'){if(!$('issuer').children.length)choose(primary,false);$('method').open=true;$('method').scrollIntoView();return;}
     const key=location.hash.slice(5);
     if(location.hash.startsWith('#cds-')&&Object.hasOwn(names,key))choose(key);
-    else choose('ORCL',false);
+    else {
+      if(location.hash.startsWith('#cds-') && !document.getElementById(location.hash.slice(1))){
+        $('notice').hidden=false;
+        $('notice').textContent='This issuer has no current coverage. 该标的当前不在监控列表。';
+      }
+      choose(primary,false);
+    }
   }
   window.addEventListener('hashchange',anchor);
   $('core').onclick=e=>{const b=e.target.closest('[data-key]');if(b)go(b.dataset.key);};
@@ -153,32 +164,47 @@
   new ResizeObserver(draw).observe($('plot'));
   for(const g of new Set(issuers.map(i=>i.group)))$('group').add(new Option(g,g));
   let sort='default',dir=-1,offset=0;
-  const limit=12;
+  const limit=15;
   function table(){
     const f=$('basis').value, query=$('q').value.toLowerCase().trim();
-    const list=issuers.filter(i=>(!$('group').value||i.group===$('group').value)&&
-      [i.name,i.reference,i.id,i.group].join(' ').toLowerCase().includes(query)).map(i=>{
+    const matching=issuers.filter(i=>(!$('group').value||i.group===$('group').value)&&
+      [i.name,i.reference,i.id,i.group].join(' ').toLowerCase().includes(query));
+    const list=matching.filter(i=>all[i.id][f].last).map(i=>{
         const a=all[i.id][f];
         return {...i,...a,date:a.last?.d,days:a.pts.length};
       });
     const ordered=list.sort((a,b)=>{
-      if(sort==='default')return Number(!a.last)-Number(!b.last)||Number(!series[a.id]?.length)-Number(!series[b.id]?.length);
+      if(sort==='default')return 0;
       if(a[sort]==null||b[sort]==null)return Number(a[sort]==null)-Number(b[sort]==null);
       return dir*(typeof a[sort]==='string'?a[sort].localeCompare(b[sort]):a[sort]-b[sort]);
     });
-    $('count').textContent=list.length+' entities';
+    $('count').textContent=list.length+(list.length===1?' issuer':' issuers');
     $('table-note').textContent=(f==='reported'?'Reported only · no model substitution':f==='trades'?'All screened prints · counts, not spreads':'Hypothetical · '+labels[f])+
-      ' · '+list.filter(i=>i.last).length+' with observations in 1Y · Select an issuer to explore.';
+      ' · Latest observation ≤ '+maxAge+' days old';
+    $('alternatives').replaceChildren();
+    if(!list.length){
+      $('alternatives').append('No current matches · 当前口径无近期数据 ');
+      for(const k of Object.keys(labels)){
+        if(!matching.some(i=>all[i.id][k].last))continue;
+        const b=document.createElement('button');
+        b.textContent=$('basis').querySelector('option[value="'+k+'"]').textContent+' ↗';
+        b.onclick=()=>{$('basis').value=k;offset=0;table();};
+        $('alternatives').append(b);
+      }
+    }
+    $('alternatives').hidden=!!list.length;
+    $('columns').closest('table').hidden=!list.length;
     const cols={name:'Issuer',value:f==='trades'?'Trades':'5Y bp',d5:'Δ 5D',d20:'Δ 20D',pct:'1Y %ile',n:'Prints',days:'Days',date:'Last obs.',status:'Sample'};
     if(f==='trades')delete cols.n;
     $('columns').innerHTML='<tr>'+Object.entries(cols).map(([k,title])=>'<th><button data-sort="'+k+'">'+title+(sort===k?dir===1?' ↑':' ↓':'')+'</button></th>').join('')+'</tr>';
     $('rows').innerHTML=ordered.slice(offset,offset+limit).map(i=>{
       const fields={name:'<button data-issuer="'+i.id+'">'+escape(i.name)+'<small>'+i.id+' · '+i.ccy+'</small></button>',
         value:fmt(i.value,f), d5:signed(i.d5,f),d20:signed(i.d20,f),pct:i.pct==null?'N/A':i.pct+'%',n:i.n??'N/A',days:i.days,date:i.date||'N/A',status:i.status};
-      return '<tr class="'+(!i.last||i.status==='Stale'?'cds-muted':'')+'">'+Object.keys(cols).map(k=>
+      return '<tr>'+Object.keys(cols).map(k=>
         '<td data-label="'+cols[k]+'">'+fields[k]+'</td>').join('')+'</tr>';
     }).join('');
-    $('footer').innerHTML='<span>'+(list.length?(offset+1)+'–'+Math.min(offset+limit,list.length)+' / '+list.length:'No matches')+'</span>'+
+    $('footer').hidden=list.length<=limit;
+    $('footer').innerHTML='<span>'+(offset+1)+'–'+Math.min(offset+limit,list.length)+' / '+list.length+'</span>'+
       '<button data-step="-1" '+(offset?'':'disabled')+'>Previous</button><button data-step="1" '+(offset+limit>=list.length?'disabled':'')+'>Next</button>';
   }
   for(const id of ['q','group','basis'])$(id).oninput=()=>{offset=0;table();};
@@ -188,7 +214,7 @@
   };
   $('rows').onclick=e=>{
     const key=e.target.closest('button')?.dataset.issuer, f=$('basis').value;
-    if(key)go(key,all[key][f].last?f:preferred(key));
+    if(key)go(key,f);
   };
   $('footer').onclick=e=>{if(e.target.dataset.step){offset+=Number(e.target.dataset.step)*limit;table();$('screen').scrollIntoView();}};
   table();anchor();

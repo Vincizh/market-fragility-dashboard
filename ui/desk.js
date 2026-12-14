@@ -109,6 +109,7 @@
 
   let favorites = [];
   try {const stored=JSON.parse(get('stars')); if(Array.isArray(stored)) favorites=stored.filter(x=>/^[\w-]+$/.test(x));} catch {}
+  const visiblePins=()=>favorites.filter(k=>!k.startsWith('cds-')||Object.hasOwn(items,k));
   const pin = id => '<button class="pin ico" data-pin="'+id+'">'+icons.star+'</button>';
   function stars(){
     for(const b of $$('[data-pin]')) {
@@ -191,7 +192,7 @@
     return '<div class="box tile"><a href="'+owner+'.html#'+key+'"><div class="symbol">'+label+'</div>'+body+'</a>'+pin(key)+'</div>';
   }
   function drawIndicators() {
-    $('#indicators').innerHTML=(page==='index'?primary:favorites).map(ticker).join('');
+    $('#indicators').innerHTML=(page==='index'?primary:visiblePins()).map(ticker).join('');
     for (const b of $$('.periods button')) {
       b.setAttribute('aria-pressed',String(b.textContent===period));
       b.onclick=()=>{period=b.textContent;drawIndicators();};
@@ -200,7 +201,7 @@
   }
   function watch(){
     $('#favorites').innerHTML='<div class="panel-line"><button class="text-btn" id="add">'+icons.plus+' Add indicator</button><div class="periods"><button>1W</button><button>1M</button><button>3M</button></div></div>'+
-      (favorites.length?'':'<div class="box empty"><h2>Your watchlist is empty</h2><p>Star a chart to keep it here on this browser.</p></div>')+'<div id="indicators" class="ticker-grid"></div>';
+      (visiblePins().length?'':'<div class="box empty"><h2>Your watchlist is empty</h2><p>Star a chart to keep it here on this browser.</p></div>')+'<div id="indicators" class="ticker-grid"></div>';
     $('#add').onclick=()=>find(true);
     drawIndicators();
   }
