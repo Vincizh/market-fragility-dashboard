@@ -1,0 +1,489 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Positioning & COT · Market Fragility Dashboard</title>
+        <link rel="preload" href="ui/inter.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="ui/charts.css"><link rel="stylesheet" href="ui/desk.css"></head>
+        <body data-page="positioning"><aside id="rail">
+        <a class="brand" href="index.html" title="Market Fragility Dashboard"><svg aria-hidden="true"
+  class="lucide lucide-activity"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
+</svg>
+<span>Market Fragility</span></a>
+        <nav><a href="index.html" title="Overview"><svg aria-hidden="true"
+  class="lucide lucide-layout-dashboard"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="7" height="9" x="3" y="3" rx="1" />
+  <rect width="7" height="5" x="14" y="3" rx="1" />
+  <rect width="7" height="9" x="14" y="12" rx="1" />
+  <rect width="7" height="5" x="3" y="16" rx="1" />
+</svg>
+<span>Overview</span></a><a href="watchlist.html" title="Watchlist"><svg aria-hidden="true"
+  class="lucide lucide-star"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
+</svg>
+<span>Watchlist</span></a><div class="group">Macro & liquidity</div><a href="funding.html" title="Funding stress"><svg aria-hidden="true"
+  class="lucide lucide-activity"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
+</svg>
+<span>Funding stress</span></a><a href="liquidity.html" title="Liquidity & Fed"><svg aria-hidden="true"
+  class="lucide lucide-landmark"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="3" x2="21" y1="22" y2="22" />
+  <line x1="6" x2="6" y1="18" y2="11" />
+  <line x1="10" x2="10" y1="18" y2="11" />
+  <line x1="14" x2="14" y1="18" y2="11" />
+  <line x1="18" x2="18" y1="18" y2="11" />
+  <polygon points="12 2 20 7 4 7" />
+</svg>
+<span>Liquidity & Fed</span></a><a href="credit.html" title="Credit markets"><svg aria-hidden="true"
+  class="lucide lucide-layers"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+</svg>
+<span>Credit markets</span></a><a href="rates.html" title="Rates & bonds"><svg aria-hidden="true"
+  class="lucide lucide-chart-no-axes-combined"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 16v5" />
+  <path d="M16 14v7" />
+  <path d="M20 10v11" />
+  <path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" />
+  <path d="M4 18v3" />
+  <path d="M8 14v7" />
+</svg>
+<span>Rates & bonds</span></a><div class="group">Market structure</div><a href="positioning.html" title="Positioning & COT" aria-current="page"><svg aria-hidden="true"
+  class="lucide lucide-chart-column"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="M18 17V9" />
+  <path d="M13 17V5" />
+  <path d="M8 17v-3" />
+</svg>
+<span>Positioning & COT</span></a><a href="breadth.html" title="Market breadth"><svg aria-hidden="true"
+  class="lucide lucide-chart-pie"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z" />
+  <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+</svg>
+<span>Market breadth</span></a><a href="volatility.html" title="Volatility & gamma"><svg aria-hidden="true"
+  class="lucide lucide-chart-candlestick"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M9 5v4" />
+  <rect width="4" height="6" x="7" y="9" rx="1" />
+  <path d="M9 15v2" />
+  <path d="M17 3v2" />
+  <rect width="4" height="8" x="15" y="5" rx="1" />
+  <path d="M17 13v3" />
+  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+</svg>
+<span>Volatility & gamma</span></a><a href="recovery.html" title="Recovery signals"><svg aria-hidden="true"
+  class="lucide lucide-heart-pulse"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+  <path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" />
+</svg>
+<span>Recovery signals</span></a><div class="group">Resources</div><a href="calendar.html" title="Stress calendar"><svg aria-hidden="true"
+  class="lucide lucide-calendar-days"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 2v4" />
+  <path d="M16 2v4" />
+  <rect width="18" height="18" x="3" y="4" rx="2" />
+  <path d="M3 10h18" />
+  <path d="M8 14h.01" />
+  <path d="M12 14h.01" />
+  <path d="M16 14h.01" />
+  <path d="M8 18h.01" />
+  <path d="M12 18h.01" />
+  <path d="M16 18h.01" />
+</svg>
+<span>Stress calendar</span></a><a href="methods.html" title="Methodology"><svg aria-hidden="true"
+  class="lucide lucide-book-open"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 7v14" />
+  <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+</svg>
+<span>Methodology</span></a><a href="health.html" title="Data health"><svg aria-hidden="true"
+  class="lucide lucide-database"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <ellipse cx="12" cy="5" rx="9" ry="3" />
+  <path d="M3 5V19A9 3 0 0 0 21 19V5" />
+  <path d="M3 12A9 3 0 0 0 21 12" />
+</svg>
+<span>Data health</span></a></nav>
+        <a class="status-link" href="health.html" title="Sources 72/73 current · 1 stale"><svg aria-hidden="true"
+  class="lucide lucide-radio"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" />
+  <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5" />
+  <circle cx="12" cy="12" r="2" />
+  <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" />
+  <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19" />
+</svg>
+<span>Sources 72/73 current · 1 stale</span></a>
+        </aside><button id="shade" aria-label="Close menu"></button>
+        <main><header class="toolbar"><button class="ico" id="menu" aria-label="Toggle navigation" title="Toggle navigation"><svg aria-hidden="true"
+  class="lucide lucide-panel-left"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" />
+</svg>
+</button>
+        <button id="find" aria-label="Search indicators"><svg aria-hidden="true"
+  class="lucide lucide-search"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="11" cy="11" r="8" />
+  <path d="m21 21-4.3-4.3" />
+</svg>
+<span>Search indicators</span><kbd>Ctrl K</kbd></button>
+        <span class="stamp"><svg aria-hidden="true"
+  class="lucide lucide-clock-3"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="10" />
+  <polyline points="12 6 12 12 16.5 12" />
+</svg>
+ <span>Updated</span> 2026-12-14 07:31 UTC</span></header>
+        <article><div class="v-heading"><h1>Positioning & COT</h1><span>期货持仓</span></div><details class="sec" data-mobile="open" data-testid="section-crowding" id="sec-crowding" open=""><summary class="sec-sum"><span class="sec-left"><span>Crowding</span><span class="sec-zh">拥挤度</span></span><span class="mc-badge sec-badge st-elevated">ELEVATED</span></summary><div class="sec-body">
+
+
+
+
+
+<div class="cot-fresh">COT positions as of Tue 2026-12-08 · latest CFTC weekly report, released Fri 2026-12-11; next release Fri 2026-12-18 after 15:30 ET (6d old is normal for this cadence)</div>
+<table class="heat" data-testid="cot-heat"><thead><tr><th>Market</th><th>Net</th><th>Pctile</th><th>z (156w)</th><th>4w change</th></tr></thead><tbody><tr class="grp"><td colspan="5">Equity index · Leveraged Funds net</td></tr><tr><td>E-mini S&amp;P 500</td><td>-228,878</td><td class="pc" style="background:#475569">69</td><td>+1.6</td><td>+74,182</td></tr><tr><td>Nasdaq-100</td><td>-2,147</td><td class="pc" style="background:#475569">46</td><td>+1.6</td><td>-15,036</td></tr><tr><td>E-mini Russell 2000</td><td>-30,029</td><td class="pc" style="background:#475569">65</td><td>+0.9</td><td>+14,400</td></tr><tr class="grp"><td colspan="5">Treasury notes · Leveraged Funds net</td></tr><tr><td>2-Year UST</td><td>-1,123,673</td><td class="pc" style="background:#7dd3fc">21</td><td>+2.1</td><td>+381,531</td></tr><tr><td>5-Year UST</td><td>-2,221,928</td><td class="pc" style="background:#7dd3fc">11</td><td>+1.0</td><td>+107,154</td></tr><tr><td>10-Year UST</td><td>-2,617,385</td><td class="pc" style="background:#38bdf8">0</td><td>-2.0</td><td>-316,058</td></tr><tr class="grp"><td colspan="5">Context · Managed Money / leveraged net</td></tr><tr><td>WTI Crude</td><td>-7,105</td><td class="pc" style="background:#475569">29</td><td>+1.7</td><td>+7,007</td></tr><tr><td>Gold</td><td>+98,851</td><td class="pc" style="background:#475569">46</td><td>-0.9</td><td>-13,490</td></tr><tr><td>US Dollar Index</td><td>-3,780</td><td class="pc" style="background:#475569">44</td><td>-0.1</td><td>-6,630</td></tr></tbody></table>
+<div class="tabs" data-tabs="cot"><button class="active" data-i="0" data-tabs="cot" type="button">Equity index</button><button data-i="1" data-tabs="cot" type="button">Treasury notes</button><button data-i="2" data-tabs="cot" type="button">Context</button></div><div class="tab-pane" data-i="0" data-tabs="cot"><div class="cot-grouplbl">Equity index · Leveraged Funds net</div><div class="cot-cards"><div class="cot-card red"><div class="cot-card-head"><span class="cot-sym">E-mini S&amp;P 500</span><span class="cot-arrow" style="color:#10b981">▲</span></div><div class="cot-net red">-228,878</div><div class="cot-sub">lev net contracts · 4w +74,182</div><div class="cot-metrics"><span title="Percentile vs full CFTC history">pctile (full hist) <b>69</b></span><span title="z-score vs trailing 156 weeks">z (156w) <b>+1.6</b></span></div><div class="cot-track"><div class="cot-fill" style="width:69%;background:#6366f1"></div></div><div class="cot-chart" id="cot-chart-SPX"></div><div class="cot-foot">E-MINI S&amp;P 500</div></div><div class="cot-card red"><div class="cot-card-head"><span class="cot-sym">Nasdaq-100</span><span class="cot-arrow" style="color:#ef4444">▼</span></div><div class="cot-net red">-2,147</div><div class="cot-sub">lev net contracts · 4w -15,036</div><div class="cot-metrics"><span title="Percentile vs full CFTC history">pctile (full hist) <b>46</b></span><span title="z-score vs trailing 156 weeks">z (156w) <b>+1.6</b></span></div><div class="cot-track"><div class="cot-fill" style="width:46%;background:#6366f1"></div></div><div class="cot-chart" id="cot-chart-NQ"></div><div class="cot-foot">NASDAQ-100 Consolidated</div></div><div class="cot-card red"><div class="cot-card-head"><span class="cot-sym">E-mini Russell 2000</span><span class="cot-arrow" style="color:#10b981">▲</span></div><div class="cot-net red">-30,029</div><div class="cot-sub">lev net contracts · 4w +14,400</div><div class="cot-metrics"><span title="Percentile vs full CFTC history">pctile (full hist) <b>65</b></span><span title="z-score vs trailing 156 weeks">z (156w) <b>+0.9</b></span></div><div class="cot-track"><div class="cot-fill" style="width:65%;background:#6366f1"></div></div><div class="cot-chart" id="cot-chart-RTY"></div><div class="cot-foot">RUSSELL E-MINI</div></div></div></div><div class="tab-pane" data-i="1" data-tabs="cot" hidden=""><div class="cot-grouplbl">Treasury notes · Leveraged Funds net (basis-trade legs)</div><div class="cot-cards"><div class="cot-card red"><div class="cot-card-head"><span class="cot-sym">2-Year UST</span><span class="cot-arrow" style="color:#10b981">▲</span></div><div class="cot-net red">-1,123,673</div><div class="cot-sub">lev net contracts · 4w +381,531</div><div class="cot-metrics"><span title="Percentile vs full CFTC history">pctile (full hist) <b>21</b></span><span title="z-score vs trailing 156 weeks">z (156w) <b>+2.1</b></span></div><div class="cot-track"><div class="cot-fill" style="width:21%;background:#6366f1"></div></div><div class="cot-chart" id="cot-chart-UST2Y"></div><div class="cot-foot">UST 2Y NOTE</div></div><div class="cot-card red"><div class="cot-card-head"><span class="cot-sym">5-Year UST</span><span class="cot-arrow" style="color:#10b981">▲</span></div><div class="cot-net red">-2,221,928</div><div class="cot-sub">lev net contracts · 4w +107,154</div><div class="cot-metrics"><span title="Percentile vs full CFTC history">pctile (full hist) <b>11</b></span><span title="z-score vs trailing 156 weeks">z (156w) <b>+1.0</b></span></div><div class="cot-track"><div class="cot-fill" style="width:11%;background:#6366f1"></div></div><div class="cot-chart" id="cot-chart-UST5Y"></div><div class="cot-foot">UST 5Y NOTE</div></div><div class="cot-card red"><div class="cot-card-head"><span class="cot-sym">10-Year UST</span><span class="cot-arrow" style="color:#ef4444">▼</span></div><div class="cot-net red">-2,617,385</div><div class="cot-sub">lev net contracts · 4w -316,058</div><div class="cot-metrics"><span title="Percentile vs full CFTC history">pctile (full hist) <b>0</b></span><span title="z-score vs trailing 156 weeks">z (156w) <b>-2.0</b></span></div><div class="cot-track"><div class="cot-fill" style="width:0%;background:#6366f1"></div></div><div class="cot-chart" id="cot-chart-UST10Y"></div><div class="cot-foot">UST 10Y NOTE</div></div></div></div><div class="tab-pane" data-i="2" data-tabs="cot" hidden=""><div class="cot-grouplbl">Context · Managed Money / lev net</div><div class="cot-cards"><div class="cot-card red"><div class="cot-card-head"><span class="cot-sym">WTI Crude</span><span class="cot-arrow" style="color:#10b981">▲</span></div><div class="cot-net red">-7,105</div><div class="cot-sub">MM net contracts · 4w +7,007</div><div class="cot-metrics"><span title="Percentile vs full CFTC history">pctile (full hist) <b>29</b></span><span title="z-score vs trailing 156 weeks">z (156w) <b>+1.7</b></span></div><div class="cot-track"><div class="cot-fill" style="width:29%;background:#6366f1"></div></div><div class="cot-chart" id="cot-chart-WTI"></div><div class="cot-foot">CRUDE OIL, LIGHT SWEET-WTI</div></div><div class="cot-card green"><div class="cot-card-head"><span class="cot-sym">Gold</span><span class="cot-arrow" style="color:#ef4444">▼</span></div><div class="cot-net green">+98,851</div><div class="cot-sub">MM net contracts · 4w -13,490</div><div class="cot-metrics"><span title="Percentile vs full CFTC history">pctile (full hist) <b>46</b></span><span title="z-score vs trailing 156 weeks">z (156w) <b>-0.9</b></span></div><div class="cot-track"><div class="cot-fill" style="width:46%;background:#6366f1"></div></div><div class="cot-chart" id="cot-chart-GOLD"></div><div class="cot-foot">GOLD</div></div><div class="cot-card red"><div class="cot-card-head"><span class="cot-sym">US Dollar Index</span><span class="cot-arrow" style="color:#ef4444">▼</span></div><div class="cot-net red">-3,780</div><div class="cot-sub">lev net contracts · 4w -6,630</div><div class="cot-metrics"><span title="Percentile vs full CFTC history">pctile (full hist) <b>44</b></span><span title="z-score vs trailing 156 weeks">z (156w) <b>-0.1</b></span></div><div class="cot-track"><div class="cot-fill" style="width:44%;background:#6366f1"></div></div><div class="cot-chart" id="cot-chart-USD"></div><div class="cot-foot">USD INDEX</div></div></div></div>
+<div class="lpi-gauge" style="border-left:3px solid #ef4444">
+<div class="lpi-gauge-top">
+<span class="lpi-num" style="color:#ef4444">92</span>
+<span class="lpi-scale">/ 100 · basis-trade proxy 基差交易拥挤度</span>
+<span class="lpi-status" style="color:#ef4444">Basis trade crowded — issuance shocks amplified</span></div>
+<div class="lpi-meter"><div class="lpi-marker" style="left:91.7%"></div></div>
+<div class="lpi-ticks"><span style="left:0">0<i class="tick-word"> Benign</i></span><span style="left:40%">40</span><span style="left:60%">60</span><span style="left:80%">80<i class="tick-word"> Crowded</i></span><span style="left:100%">100</span></div>
+<div class="lpi-factors" style="margin-top:12px;margin-bottom:0"><div class="lpi-factor"><div class="lpi-factor-top"><span class="lpi-factor-lbl">2Y (AM long 87 / LF short 79)</span><span class="lpi-factor-val" style="color:#ef4444">83</span></div><div class="lpi-track"><div class="lpi-fill" style="width:83.4%;background:#ef4444"></div></div></div><div class="lpi-factor"><div class="lpi-factor-top"><span class="lpi-factor-lbl">5Y (AM long 94 / LF short 89)</span><span class="lpi-factor-val" style="color:#ef4444">92</span></div><div class="lpi-track"><div class="lpi-fill" style="width:91.8%;background:#ef4444"></div></div></div><div class="lpi-factor"><div class="lpi-factor-top"><span class="lpi-factor-lbl">10Y (AM long 100 / LF short 100)</span><span class="lpi-factor-val" style="color:#ef4444">100</span></div><div class="lpi-track"><div class="lpi-fill" style="width:99.9%;background:#ef4444"></div></div></div></div>
+<div class="tail-foot">Proxy = mean over 2y/5y/10y of [pctile(Asset-Mgr net long) + pctile(Lev-Fund net short)] / 2, measuring how extreme the AM-long / LF-short configuration is vs its own history. Not added to the 4-factor LPI composite (a 5-factor variant is a future option).</div>
+</div>
+</div></details></article></main>
+        <dialog id="finder"><div class="panel-line"><svg aria-hidden="true"
+  class="lucide lucide-search"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="11" cy="11" r="8" />
+  <path d="m21 21-4.3-4.3" />
+</svg>
+<input type="search" aria-label="Search indicators and pages" placeholder="Search indicators and pages" autocomplete="off">
+        <button data-close class="ico" aria-label="Close search"><svg aria-hidden="true"
+  class="lucide lucide-x"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</svg>
+</button></div><div id="results"></div></dialog>
+        
+        <script id="desk-data" type="application/json">{"page":"positioning","pages":{"index":["Overview","\u603b\u89c8"],"watchlist":["Watchlist","\u81ea\u9009\u6307\u6807"],"funding":["Funding stress","\u8d44\u91d1\u538b\u529b"],"liquidity":["Liquidity & Fed","\u6d41\u52a8\u6027\u4e0e\u7f8e\u8054\u50a8"],"credit":["Credit markets","\u4fe1\u7528\u5e02\u573a"],"rates":["Rates & bonds","\u5229\u7387\u4e0e\u503a\u5238"],"positioning":["Positioning & COT","\u671f\u8d27\u6301\u4ed3"],"breadth":["Market breadth","\u5e02\u573a\u5e7f\u5ea6"],"volatility":["Volatility & gamma","\u6ce2\u52a8\u4e0e\u505a\u5e02\u5546\u5bf9\u51b2"],"recovery":["Recovery signals","\u4fee\u590d\u4fe1\u53f7"],"calendar":["Stress calendar","\u538b\u529b\u65e5\u5386"],"methods":["Methodology","\u65b9\u6cd5\u8bf4\u660e"],"health":["Data health","\u6570\u636e\u5065\u5eb7"]},"links":{"sec-lpi":"liquidity","sec-funding":"funding","sec-fedbs":"liquidity","sec-credit":"credit","sec-rates":"rates","sec-crowding":"positioning","sec-amplifiers":"volatility","sec-recovery":"recovery","sec-calendar":"calendar","sec-methods":"health","sofr-hero":"funding","funding-pressure":"funding"},"items":{"chart-fsi":{"name":"Funding Stress Index (FSI)","page":"funding"},"chart-sofr-dispersion":{"name":"SOFR percentiles minus IORB \u00b7 SOFR \u5206\u4f4d\u6570\u51cf IORB","page":"funding"},"chart-sofr-volume":{"name":"SOFR transaction volume \u00b7 SOFR \u6210\u4ea4\u91cf","page":"funding"},"mcc-effr-iorb":{"name":"EFFR minus IORB","page":"funding"},"mcc-bgcr-iorb":{"name":"BGCR minus IORB","page":"funding"},"mcc-sofr-effr":{"name":"SOFR minus EFFR","page":"funding"},"mcc-tgcr-iorb":{"name":"TGCR minus IORB","page":"funding"},"mcc-sofr-disp":{"name":"SOFR 99th minus median","page":"funding"},"mcc-sofr-vol":{"name":"SOFR volume","page":"funding"},"mcc-srf":{"name":"Standing Repo Facility (SRF)","page":"funding"},"mcc-dw":{"name":"Discount window primary credit","page":"funding"},"mcc-swaps":{"name":"Central bank liquidity swaps","page":"funding"},"mcc-fima":{"name":"FIMA repo facility, actual usage","page":"funding"},"mcc-frrp":{"name":"Foreign official reverse repo pool","page":"funding"},"mcc-resgdp":{"name":"Reserves / GDP","page":"funding"},"chart-where":{"name":"Overnight rates minus IORB \u00b7 \u9694\u591c\u5229\u7387\u51cf IORB","page":"funding"},"chart-rmp-weekly":{"name":"Weekly change in T-bill holdings \u00b7 T-bill \u5468\u53d8\u5316 (RMP flow)","page":"liquidity"},"chart-soma-comp":{"name":"SOMA composition \u00b7 SOMA \u6784\u6210","page":"liquidity"},"chart-netliq-contrib":{"name":"Weekly net-liquidity contributions \u00b7 \u51c0\u6d41\u52a8\u6027\u5468\u5ea6\u8d21\u732e","page":"liquidity"},"mcc-netliq":{"name":"Net liquidity","page":"liquidity"},"mcc-wshobl":{"name":"SOMA Treasury bills","page":"liquidity"},"mcc-wshosho":{"name":"SOMA securities held outright","page":"liquidity"},"mcc-wsefintl1":{"name":"Custody holdings for foreign official accounts","page":"liquidity"},"mcc-walcl":{"name":"Fed total assets","page":"liquidity"},"mcc-wresbal":{"name":"Reserve balances","page":"liquidity"},"mcc-wtregen":{"name":"Treasury General Account (TGA)","page":"liquidity"},"lfc-short_rate":{"name":"LPI \u00b7 Short rate","page":"liquidity"},"lfc-duration_supply":{"name":"LPI \u00b7 Duration supply","page":"liquidity"},"lfc-net_liquidity":{"name":"LPI \u00b7 Net liquidity","page":"liquidity"},"lfc-vol_amplifier":{"name":"LPI \u00b7 Volatility","page":"liquidity"},"chart-oas-ladder":{"name":"High-yield rating ladder \u00b7 \u9ad8\u6536\u76ca\u8bc4\u7ea7\u68af\u5ea6 OAS","page":"credit"},"chart-ccc-bb":{"name":"CCC minus BB \u00b7 \u8d28\u91cf\u5229\u5dee","page":"credit"},"chart-ccc-bb-chg":{"name":"CCC minus BB, 20-day change \u00b7 20\u65e5\u53d8\u5316","page":"credit"},"mcc-ccc-bb":{"name":"CCC minus BB","page":"credit"},"mcc-hy-ig":{"name":"HY minus IG","page":"credit"},"mcc-nfci":{"name":"Chicago Fed NFCI","page":"credit"},"mcc-anfci":{"name":"Adjusted NFCI (ANFCI)","page":"credit"},"mcc-stlfsi":{"name":"St. Louis Fed Financial Stress Index","page":"credit"},"mcc-cp-tbill":{"name":"CP minus T-bill","page":"credit"},"mcc-em-oas":{"name":"EM corporate OAS","page":"credit"},"mcc-oas-hy":{"name":"High yield OAS (HY)","page":"credit"},"mcc-oas-ig":{"name":"Investment grade OAS (IG)","page":"credit"},"mcc-oas-bbb":{"name":"BBB OAS","page":"credit"},"mcc-oas-bb":{"name":"BB OAS","page":"credit"},"mcc-oas-b":{"name":"Single-B OAS","page":"credit"},"mcc-oas-ccc":{"name":"CCC and lower OAS","page":"credit"},"chart-rates-yields":{"name":"30Y and 10Y yields \u00b7 30\u5e74\u4e0e10\u5e74\u671f\u6536\u76ca\u7387","page":"rates"},"chart-rates-tp":{"name":"Term premium and real yield \u00b7 \u671f\u9650\u6ea2\u4ef7\u4e0e\u5b9e\u9645\u5229\u7387","page":"rates"},"mcc-dgs30":{"name":"30-year Treasury yield","page":"rates"},"mcc-dgs10":{"name":"10Y Treasury yield","page":"rates"},"mcc-dgs2":{"name":"2-year Treasury yield","page":"rates"},"mcc-rvol":{"name":"10Y realized volatility","page":"rates"},"mcc-tbill-sofr":{"name":"T-bill minus SOFR","page":"rates"},"mcc-s5s30":{"name":"30Y minus 5Y","page":"rates"},"mcc-t10y2y":{"name":"2s10s slope","page":"rates"},"mcc-t10y3m":{"name":"3m10y slope","page":"rates"},"mcc-dfii10":{"name":"10-year real yield","page":"rates"},"mcc-t10yie":{"name":"10-year breakeven inflation","page":"rates"},"mcc-tp10":{"name":"10-year term premium (Kim-Wright)","page":"rates"},"mcc-bankts":{"name":"Bank Treasury holdings","page":"rates"},"fcc-conc":{"name":"S&P 500 top 10 weight","page":"breadth"},"fcc-ai":{"name":"AI basket above 50d MA","page":"breadth"},"fcc-rs-smh":{"name":"SMH / SPY","page":"breadth"},"fcc-rs-soxx":{"name":"SOXX / SPY","page":"breadth"},"fcc-tape-rsp":{"name":"RSP / SPY","page":"breadth"},"fcc-tape-iwm":{"name":"IWM / SPY","page":"breadth"},"fcc-tape-qqq":{"name":"QQQ / SPY","page":"breadth"},"fcc-tape-spyvol":{"name":"SPY volume / prior 20d average","page":"volatility"},"fcc-tape-gld":{"name":"GLD","page":"volatility"},"fcc-tape-uso":{"name":"USO","page":"volatility"},"gxc-spy":{"name":"SPY net GEX","page":"volatility"},"gxc-qqq":{"name":"QQQ net GEX","page":"volatility"},"chart-sofr-hero":{"name":"SOFR \u2212 IORB","page":"funding"},"chart-lpi":{"name":"Liquidity Pressure Index (LPI)","page":"liquidity"},"chart-vix":{"name":"VIX spot","page":"recovery"},"cot-chart-SPX":{"name":"COT \u00b7 E-mini S&P 500","page":"positioning"},"cot-chart-NQ":{"name":"COT \u00b7 Nasdaq-100","page":"positioning"},"cot-chart-RTY":{"name":"COT \u00b7 E-mini Russell 2000","page":"positioning"},"cot-chart-UST2Y":{"name":"COT \u00b7 2-Year UST","page":"positioning"},"cot-chart-UST5Y":{"name":"COT \u00b7 5-Year UST","page":"positioning"},"cot-chart-UST10Y":{"name":"COT \u00b7 10-Year UST","page":"positioning"},"cot-chart-USD":{"name":"COT \u00b7 US Dollar Index","page":"positioning"},"cot-chart-WTI":{"name":"COT \u00b7 WTI Crude","page":"positioning"},"cot-chart-GOLD":{"name":"COT \u00b7 Gold","page":"positioning"},"chart-lpi-full":{"name":"LPI history","page":"liquidity"},"chart-tail":{"name":"Conditional tail risk","page":"liquidity"},"chart-regime-clock":{"name":"Regime clock","page":"liquidity"},"chart-corr":{"name":"Sector correlation","page":"recovery"},"chart-vix-term":{"name":"VIX term structure","page":"recovery"},"chart-hgex-spy":{"name":"SPY gamma by strike","page":"volatility"},"chart-cot":{"name":"CTA proxy","page":"recovery"},"funding-pressure":{"name":"Dollar funding pressure","page":"funding"}},"icons":{"star":"\u003csvg aria-hidden=\"true\"\n  class=\"lucide lucide-star\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  \u003cpath d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\" />\n\u003c/svg>\n","arrow-up-right":"\u003csvg aria-hidden=\"true\"\n  class=\"lucide lucide-arrow-up-right\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  \u003cpath d=\"M7 7h10v10\" />\n  \u003cpath d=\"M7 17 17 7\" />\n\u003c/svg>\n","x":"\u003csvg aria-hidden=\"true\"\n  class=\"lucide lucide-x\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  \u003cpath d=\"M18 6 6 18\" />\n  \u003cpath d=\"m6 6 12 12\" />\n\u003c/svg>\n","search":"\u003csvg aria-hidden=\"true\"\n  class=\"lucide lucide-search\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  \u003ccircle cx=\"11\" cy=\"11\" r=\"8\" />\n  \u003cpath d=\"m21 21-4.3-4.3\" />\n\u003c/svg>\n","plus":"\u003csvg aria-hidden=\"true\"\n  class=\"lucide lucide-plus\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  \u003cpath d=\"M5 12h14\" />\n  \u003cpath d=\"M12 5v14\" />\n\u003c/svg>\n"},"primary":["chart-sofr-hero","chart-lpi","mcc-oas-hy","mcc-dgs10","mcc-netliq","fcc-tape-rsp","chart-vix","gxc-spy"],"fsiBand":"WATCH"}</script>
+        <script src="ui/plotly.min.js"></script><script>
+(function(){
+var T={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",
+  font:{color:"#94a3b8",size:12},
+  xaxis:{gridcolor:"#1e2433",zerolinecolor:"#2d3748",tickfont:{size:12},automargin:true,fixedrange:true},
+  yaxis:{gridcolor:"#1e2433",zerolinecolor:"#2d3748",tickfont:{size:12},automargin:true,fixedrange:true},
+  margin:{l:40,r:8,t:8,b:40},showlegend:false,height:190,autosize:true};
+var CFG={responsive:true,displayModeBar:false};
+var COTC={"SPX":{"dates":["2024-12-17","2024-12-24","2024-12-31","2025-01-07","2025-01-14","2025-01-21","2025-01-28","2025-02-04","2025-02-11","2025-02-18","2025-02-25","2025-03-04","2025-03-11","2025-03-18","2025-03-25","2025-04-01","2025-04-08","2025-04-15","2025-04-22","2025-04-29","2025-05-06","2025-05-13","2025-05-20","2025-05-27","2025-06-03","2025-06-10","2025-06-17","2025-06-24","2025-07-01","2025-07-08","2025-07-15","2025-07-22","2025-07-29","2025-08-05","2025-08-12","2025-08-19","2025-08-26","2025-09-02","2025-09-09","2025-09-16","2025-09-23","2025-09-30","2025-10-07","2025-10-14","2025-10-21","2025-10-28","2025-11-04","2025-11-10","2025-11-18","2025-11-25","2025-12-02","2025-12-09","2025-12-16","2025-12-23","2025-12-30","2026-01-06","2026-01-13","2026-01-20","2026-01-27","2026-02-03","2026-02-10","2026-02-17","2026-02-24","2026-03-03","2026-03-10","2026-03-17","2026-03-24","2026-03-31","2026-04-07","2026-04-14","2026-04-21","2026-04-28","2026-05-05","2026-05-12","2026-05-19","2026-05-26","2026-06-02","2026-06-09","2026-06-16","2026-06-23","2026-06-30","2026-07-07","2026-07-14","2026-07-21","2026-07-28","2026-08-04","2026-08-11","2026-08-18","2026-08-25","2026-09-01","2026-09-08","2026-09-15","2026-09-22","2026-09-29","2026-10-06","2026-10-13","2026-10-20","2026-10-27","2026-11-03","2026-11-10","2026-11-17","2026-11-24","2026-12-01","2026-12-08"],"long":[210885,157001,151407,151126,151543,138324,123096,175502,190122,193400,186291,241275,268404,239099,168249,169590,216672,159652,168599,150010,157467,159581,150431,167130,161462,150882,150208,137615,143023,146754,162331,145719,157815,145530,132581,141214,129279,133854,123869,120980,113510,117045,131863,143527,126993,145056,171078,172798,200379,205516,179974,169485,218923,161061,143436,128725,109159,116526,111546,132546,123601,118591,117617,157124,156297,149731,135794,163425,148276,123136,124833,120508,140585,148507,164096,149287,159638,168247,157203,185058,150556,134932,135454,146834,155964,206039,205744,166291,150526,165311,155517,161176,120133,125453,113223,121404,135034,102079,125269,145755,197833,209829,181845,223014],"short":[-467052,-488704,-476014,-489620,-448908,-525999,-519754,-499856,-548068,-548990,-522309,-529255,-461956,-427599,-402856,-430751,-483817,-391121,-420432,-399887,-414906,-448236,-448993,-425681,-447530,-465145,-475094,-411937,-449310,-494389,-507141,-487028,-523242,-470773,-519333,-506555,-549834,-516109,-540470,-595966,-564515,-554017,-592036,-560075,-567994,-593777,-576464,-595801,-559286,-588474,-623198,-619487,-608090,-532121,-510277,-544629,-555139,-530611,-538548,-580671,-547305,-582883,-592997,-563464,-506286,-490238,-479921,-396837,-392759,-543492,-537154,-527998,-546460,-580945,-565650,-607067,-660370,-619833,-672723,-558526,-511025,-496807,-500456,-469699,-453440,-536038,-486190,-447693,-465730,-482875,-496621,-454319,-495707,-497942,-528310,-530130,-506279,-502683,-497587,-448815,-432811,-442266,-430205,-451892],"net":[-256167,-331703,-324607,-338494,-297365,-387675,-396658,-324354,-357946,-355590,-336018,-287980,-193552,-188500,-234607,-261161,-267145,-231469,-251833,-249877,-257439,-288655,-298562,-258551,-286068,-314263,-324886,-274322,-306287,-347635,-344810,-341309,-365427,-325243,-386752,-365341,-420555,-382255,-416601,-474986,-451005,-436972,-460173,-416548,-441001,-448721,-405386,-423003,-358907,-382958,-443224,-450002,-389167,-371060,-366841,-415904,-445980,-414085,-427002,-448125,-423704,-464292,-475380,-406340,-349989,-340507,-344127,-233412,-244483,-420356,-412321,-407490,-405875,-432438,-401554,-457780,-500732,-451586,-515520,-373468,-360469,-361875,-365002,-322865,-297476,-329999,-280446,-281402,-315204,-317564,-341104,-293143,-375574,-372489,-415087,-408726,-371245,-400604,-372318,-303060,-234978,-232437,-248360,-228878],"pctile":[58.8,37.1,39.7,35.8,47.1,22.4,20.8,39.9,30.1,30.7,36.2,50.5,73.0,74.6,64.7,57.5,56.0,65.1,60.0,60.8,58.5,49.8,46.5,58.1,50.9,42.2,39.4,53.5,44.2,32.5,33.8,34.7,27.9,39.3,22.3,28.0,15.3,23.4,16.6,7.2,10.4,12.0,8.8,17.0,11.3,10.9,19.3,15.3,30.2,24.0,11.3,10.7,22.8,27.5,28.8,17.5,11.1,17.8,14.9,10.9,15.6,8.3,6.8,20.0,33.9,36.8,36.0,66.6,64.3,16.3,19.0,19.8,20.2,13.7,21.3,9.2,4.4,10.4,3.3,27.8,31.2,31.1,30.5,42.7,49.5,40.3,55.1,55.0,44.7,43.8,37.3,50.6,26.9,28.1,18.2,19.9,28.6,21.8,28.4,48.2,67.2,67.7,63.9,68.7],"z":1.59},"NQ":{"dates":["2024-12-17","2024-12-24","2024-12-31","2025-01-07","2025-01-14","2025-01-21","2025-01-28","2025-02-04","2025-02-11","2025-02-18","2025-02-25","2025-03-04","2025-03-11","2025-03-18","2025-03-25","2025-04-01","2025-04-08","2025-04-15","2025-04-22","2025-04-29","2025-05-06","2025-05-13","2025-05-20","2025-05-27","2025-06-03","2025-06-10","2025-06-17","2025-06-24","2025-07-01","2025-07-08","2025-07-15","2025-07-22","2025-07-29","2025-08-05","2025-08-12","2025-08-19","2025-08-26","2025-09-02","2025-09-09","2025-09-16","2025-09-23","2025-09-30","2025-10-07","2025-10-14","2025-10-21","2025-10-28","2025-11-04","2025-11-10","2025-11-18","2025-11-25","2025-12-02","2025-12-09","2025-12-16","2025-12-23","2025-12-30","2026-01-06","2026-01-13","2026-01-20","2026-01-27","2026-02-03","2026-02-10","2026-02-17","2026-02-24","2026-03-03","2026-03-10","2026-03-17","2026-03-24","2026-03-31","2026-04-07","2026-04-14","2026-04-21","2026-04-28","2026-05-05","2026-05-12","2026-05-19","2026-05-26","2026-06-02","2026-06-09","2026-06-16","2026-06-23","2026-06-30","2026-07-07","2026-07-14","2026-07-21","2026-07-28","2026-08-04","2026-08-11","2026-08-18","2026-08-25","2026-09-01","2026-09-08","2026-09-15","2026-09-22","2026-09-29","2026-10-06","2026-10-13","2026-10-20","2026-10-27","2026-11-03","2026-11-10","2026-11-17","2026-11-24","2026-12-01","2026-12-08"],"long":[40566,36361,40710,37186,43254,37722,40002,37317,35021,35308,49778,57481,70931,57757,30114,45875,64374,41642,45980,40341,46175,49535,46184,46880,44221,45276,43278,49552,59078,59326,54678,49879,62001,57303,69838,54422,59337,61295,67639,72204,51145,61325,58303,49861,59520,64761,58946,67485,64172,64121,65073,61735,66617,60366,58837,61422,59282,54607,56625,55910,52653,60606,52817,51162,47241,44996,45072,44716,44348,41041,36668,34444,38173,34649,39779,36340,38413,46901,46150,37284,31507,39088,32731,32255,47364,40114,30345,40706,46573,49945,42041,46085,52925,44814,48139,43778,48053,48004,59930,56390,51004,55852,53998,45322],"short":[-96594,-79617,-73148,-77467,-82724,-78467,-90156,-85909,-87838,-103650,-84612,-78075,-74874,-66975,-65561,-78239,-62615,-63580,-56909,-79959,-98984,-120159,-113200,-107270,-104914,-97043,-98694,-79166,-71595,-66787,-71263,-71361,-80600,-72545,-84135,-73270,-73660,-79318,-92878,-96713,-77091,-64046,-67874,-59779,-60177,-54518,-54441,-55760,-63239,-66414,-81022,-97829,-90566,-73602,-81915,-76393,-79834,-83127,-72704,-71835,-65898,-77261,-77074,-83743,-81185,-86037,-87698,-86293,-89382,-99933,-90906,-90107,-94512,-108386,-105601,-107016,-113251,-103655,-97618,-94687,-111451,-107567,-113054,-122842,-124324,-140754,-127072,-108415,-90889,-67979,-78925,-59137,-88595,-78596,-74877,-65669,-55741,-53623,-53816,-43501,-63472,-59428,-69247,-47469],"net":[-56028,-43256,-32438,-40281,-39470,-40745,-50154,-48592,-52817,-68342,-34834,-20594,-3943,-9218,-35447,-32364,1759,-21938,-10929,-39618,-52809,-70624,-67016,-60390,-60693,-51767,-55416,-29614,-12517,-7461,-16585,-21482,-18599,-15242,-14297,-18848,-14323,-18023,-25239,-24509,-25946,-2721,-9571,-9918,-657,10243,4505,11725,933,-2293,-15949,-36094,-23949,-13236,-23078,-14971,-20552,-28520,-16079,-15925,-13245,-16655,-24257,-32581,-33944,-41041,-42626,-41577,-45034,-58892,-54238,-55663,-56339,-73737,-65822,-70676,-74838,-56754,-51468,-57403,-79944,-68479,-80323,-90587,-76960,-100640,-96727,-67709,-44316,-18034,-36884,-13052,-35670,-33782,-26738,-21891,-7688,-5619,6114,12889,-12468,-3576,-15249,-2147],"pctile":[0.5,4.2,8.7,5.4,6.0,5.4,2.1,2.6,1.7,0.1,7.8,11.2,32.1,15.3,7.8,9.8,54.8,11.4,14.0,6.3,1.9,0.1,0.4,0.6,0.6,2.8,1.7,11.3,13.6,19.7,12.9,12.4,12.9,13.4,13.5,12.9,13.6,13.1,11.9,12.2,11.8,39.3,17.6,17.2,50.1,75.8,61.7,78.9,54.3,41.9,13.7,8.3,12.3,14.5,12.4,14.3,13.1,11.3,14.1,14.4,15.2,13.9,12.3,10.1,9.1,6.2,5.7,6.3,4.7,1.0,1.9,1.7,1.2,0.1,0.6,0.2,0.1,1.7,3.9,1.7,0.1,0.7,0.1,0.1,0.5,0.1,0.2,1.5,7.3,16.4,10.4,18.6,11.1,12.1,14.7,15.9,24.7,31.8,68.3,82.5,19.2,39.3,17.8,46.1],"z":1.58},"RTY":{"dates":["2024-12-17","2024-12-24","2024-12-31","2025-01-07","2025-01-14","2025-01-21","2025-01-28","2025-02-04","2025-02-11","2025-02-18","2025-02-25","2025-03-04","2025-03-11","2025-03-18","2025-03-25","2025-04-01","2025-04-08","2025-04-15","2025-04-22","2025-04-29","2025-05-06","2025-05-13","2025-05-20","2025-05-27","2025-06-03","2025-06-10","2025-06-17","2025-06-24","2025-07-01","2025-07-08","2025-07-15","2025-07-22","2025-07-29","2025-08-05","2025-08-12","2025-08-19","2025-08-26","2025-09-02","2025-09-09","2025-09-16","2025-09-23","2025-09-30","2025-10-07","2025-10-14","2025-10-21","2025-10-28","2025-11-04","2025-11-10","2025-11-18","2025-11-25","2025-12-02","2025-12-09","2025-12-16","2025-12-23","2025-12-30","2026-01-06","2026-01-13","2026-01-20","2026-01-27","2026-02-03","2026-02-10","2026-02-17","2026-02-24","2026-03-03","2026-03-10","2026-03-17","2026-03-24","2026-03-31","2026-04-07","2026-04-14","2026-04-21","2026-04-28","2026-05-05","2026-05-12","2026-05-19","2026-05-26","2026-06-02","2026-06-09","2026-06-16","2026-06-23","2026-06-30","2026-07-07","2026-07-14","2026-07-21","2026-07-28","2026-08-04","2026-08-11","2026-08-18","2026-08-25","2026-09-01","2026-09-08","2026-09-15","2026-09-22","2026-09-29","2026-10-06","2026-10-13","2026-10-20","2026-10-27","2026-11-03","2026-11-10","2026-11-17","2026-11-24","2026-12-01","2026-12-08"],"long":[60382,44803,46960,59449,59123,45417,40346,45141,38070,37129,54808,83460,104927,110912,65195,75301,97317,92198,84100,81585,75633,73762,67508,65522,71612,76755,82369,71728,71326,71923,65072,64879,65450,63719,65559,66628,71892,71898,73705,70966,38060,35056,39124,32866,36118,39387,40994,40933,44078,49256,53374,61126,61312,73368,66875,72081,76220,92782,98111,76877,78467,74561,72161,76358,83813,75598,84545,67123,70849,72144,82501,69262,83960,79980,63365,62158,54239,55435,38733,64355,62555,61732,46377,55341,57742,51445,48415,49530,50922,52898,59759,77165,75471,78186,83927,101532,125748,118603,100585,90791,101204,117381,100472,96180],"short":[-106022,-87132,-87449,-98753,-105379,-99861,-102251,-92390,-90534,-90258,-86306,-94768,-89803,-92643,-84465,-90447,-106642,-103257,-110268,-108375,-116729,-110170,-101248,-102036,-117051,-120894,-144851,-139611,-146475,-149520,-144077,-142316,-156094,-180841,-180055,-160390,-149951,-148846,-160786,-161181,-113910,-102680,-104633,-103010,-99963,-109530,-121264,-122191,-135164,-106866,-107740,-109413,-103608,-95355,-94544,-87066,-88784,-103268,-115022,-114952,-108426,-101313,-108776,-112949,-127173,-129576,-133865,-106553,-107595,-122880,-138319,-134537,-139314,-140611,-130794,-130370,-127579,-129889,-123303,-120783,-146913,-133994,-134489,-128809,-132362,-136590,-143573,-149316,-148622,-162397,-169906,-174368,-183453,-192740,-189244,-193179,-178783,-166684,-155665,-135220,-143557,-125920,-131640,-126209],"net":[-45640,-42329,-40489,-39304,-46256,-54444,-61905,-47249,-52464,-53129,-31498,-11308,15124,18269,-19270,-15146,-9325,-11059,-26168,-26790,-41096,-36408,-33740,-36514,-45439,-44139,-62482,-67883,-75149,-77597,-79005,-77437,-90644,-117122,-114496,-93762,-78059,-76948,-87081,-90215,-75850,-67624,-65509,-70144,-63845,-70143,-80270,-81258,-91086,-57610,-54366,-48287,-42296,-21987,-27669,-14985,-12564,-10486,-16911,-38075,-29959,-26752,-36615,-36591,-43360,-53978,-49320,-39430,-36746,-50736,-55818,-65275,-55354,-60631,-67429,-68212,-73340,-74454,-84570,-56428,-84358,-72262,-88112,-73468,-74620,-85145,-95158,-99786,-97700,-109499,-110147,-97203,-107982,-114554,-105317,-91647,-53035,-48081,-55080,-44429,-42353,-8539,-31168,-30029],"pctile":[46.1,49.2,51.3,53.0,44.8,37.8,31.8,44.1,38.9,38.5,61.2,80.2,91.5,91.9,74.5,77.8,81.3,80.0,65.8,65.3,50.3,56.5,58.5,56.3,45.5,47.0,30.2,26.8,20.5,19.7,18.9,20.0,12.0,3.4,3.9,11.2,19.7,20.9,14.4,12.7,21.7,28.9,29.7,25.6,31.3,25.7,18.6,17.6,12.0,37.0,39.4,44.8,51.0,72.5,66.1,79.0,80.5,81.4,77.0,56.2,63.2,67.0,57.3,57.6,48.9,38.7,42.4,53.9,57.3,40.9,37.5,29.4,37.9,33.3,28.4,27.5,22.8,22.1,15.5,38.0,15.8,24.1,13.3,23.2,22.0,15.3,9.5,7.6,8.8,4.4,4.0,9.4,4.9,3.5,5.5,12.5,41.7,46.5,40.4,50.5,52.4,84.1,64.1,65.3],"z":0.93},"UST2Y":{"dates":["2024-12-17","2024-12-24","2024-12-31","2025-01-07","2025-01-14","2025-01-21","2025-01-28","2025-02-04","2025-02-11","2025-02-18","2025-02-25","2025-03-04","2025-03-11","2025-03-18","2025-03-25","2025-04-01","2025-04-08","2025-04-15","2025-04-22","2025-04-29","2025-05-06","2025-05-13","2025-05-20","2025-05-27","2025-06-03","2025-06-10","2025-06-17","2025-06-24","2025-07-01","2025-07-08","2025-07-15","2025-07-22","2025-07-29","2025-08-05","2025-08-12","2025-08-19","2025-08-26","2025-09-02","2025-09-09","2025-09-16","2025-09-23","2025-09-30","2025-10-07","2025-10-14","2025-10-21","2025-10-28","2025-11-04","2025-11-10","2025-11-18","2025-11-25","2025-12-02","2025-12-09","2025-12-16","2025-12-23","2025-12-30","2026-01-06","2026-01-13","2026-01-20","2026-01-27","2026-02-03","2026-02-10","2026-02-17","2026-02-24","2026-03-03","2026-03-10","2026-03-17","2026-03-24","2026-03-31","2026-04-07","2026-04-14","2026-04-21","2026-04-28","2026-05-05","2026-05-12","2026-05-19","2026-05-26","2026-06-02","2026-06-09","2026-06-16","2026-06-23","2026-06-30","2026-07-07","2026-07-14","2026-07-21","2026-07-28","2026-08-04","2026-08-11","2026-08-18","2026-08-25","2026-09-01","2026-09-08","2026-09-15","2026-09-22","2026-09-29","2026-10-06","2026-10-13","2026-10-20","2026-10-27","2026-11-03","2026-11-10","2026-11-17","2026-11-24","2026-12-01","2026-12-08"],"long":[299253,321908,384572,385573,413574,394931,430488,430361,394037,408866,418047,384238,330414,323533,371536,408651,496978,391445,403063,408652,345737,363609,447234,437465,439027,438893,462383,510506,520175,531949,465205,484279,499427,469008,393386,373860,396023,408375,424833,432113,501087,526509,513983,541320,464525,496622,498987,532633,468608,507990,531017,500332,487915,524378,552596,520066,368092,464040,525079,518486,527213,500210,450521,453427,456176,411693,433720,481866,470389,396501,414539,409828,414177,407820,417004,365442,362038,359249,412781,350311,378363,339905,389534,358297,456470,614448,618328,638468,627120,615140,585711,660233,725522,725857,693301,715286,771136,764270,667084,662147,629142,577902,633569,548995],"short":[-2714570,-2728107,-2692676,-2613245,-2659516,-2515720,-2562384,-2551038,-2479748,-2411033,-2307426,-2186847,-2225611,-2183492,-2116862,-2197743,-2163365,-2277282,-2343767,-2295808,-2207620,-2214922,-2263787,-2185314,-2186144,-2299354,-2302464,-2477550,-2534392,-2497813,-2489875,-2463947,-2477936,-2584007,-2554024,-2459154,-2406323,-2460417,-2591189,-2625627,-2584537,-2525104,-2587271,-2610948,-2567105,-2583968,-2606558,-2610223,-2546373,-2515535,-2593433,-2629466,-2711990,-2731307,-2772331,-2767342,-2606185,-2648498,-2637138,-2633663,-2650441,-2634735,-2517967,-2502239,-2383781,-2498169,-2732980,-2650618,-2618218,-2475701,-2520512,-2527836,-2448652,-2355649,-2295636,-2137999,-2175049,-2040191,-2117598,-2137863,-2127238,-2096433,-2061300,-1953425,-2020764,-1948629,-1977849,-1881472,-1859873,-1883174,-1876190,-1954808,-2076262,-1891837,-1950785,-2082694,-2056684,-2121928,-2117976,-2167351,-1918037,-1722798,-1807988,-1672668],"net":[-2415317,-2406199,-2308104,-2227672,-2245942,-2120789,-2131896,-2120677,-2085711,-2002167,-1889379,-1802609,-1895197,-1859959,-1745326,-1789092,-1666387,-1885837,-1940704,-1887156,-1861883,-1851313,-1816553,-1747849,-1747117,-1860461,-1840081,-1967044,-2014217,-1965864,-2024670,-1979668,-1978509,-2114999,-2160638,-2085294,-2010300,-2052042,-2166356,-2193514,-2083450,-1998595,-2073288,-2069628,-2102580,-2087346,-2107571,-2077590,-2077765,-2007545,-2062416,-2129134,-2224075,-2206929,-2219735,-2247276,-2238093,-2184458,-2112059,-2115177,-2123228,-2134525,-2067446,-2048812,-1927605,-2086476,-2299260,-2168752,-2147829,-2079200,-2105973,-2118008,-2034475,-1947829,-1878632,-1772557,-1813011,-1680942,-1704817,-1787552,-1748875,-1756528,-1671766,-1595128,-1564294,-1334181,-1359521,-1243004,-1232753,-1268034,-1290479,-1294575,-1350740,-1165980,-1257484,-1367408,-1285548,-1357658,-1450892,-1505204,-1288895,-1144896,-1174419,-1123673],"pctile":[0.8,1.0,1.5,2.2,2.1,3.2,3.2,3.4,3.6,3.7,4.1,4.6,4.1,4.3,5.1,5.0,5.5,4.3,3.8,4.4,4.6,4.9,5.2,5.8,5.9,4.6,5.0,3.7,3.6,3.9,3.6,3.9,4.0,3.4,2.9,3.8,4.1,3.9,2.8,2.6,4.1,4.7,4.2,4.3,3.8,4.0,3.8,4.4,4.4,5.2,4.8,3.4,2.3,2.5,2.4,2.0,2.2,3.2,4.4,4.3,4.1,3.9,5.8,6.1,7.4,5.1,1.5,3.5,4.0,5.8,5.1,4.7,6.8,7.9,8.8,10.3,9.8,10.9,10.8,10.2,10.5,10.5,11.3,11.8,12.1,16.6,16.3,17.9,18.1,17.7,17.5,17.4,16.5,19.5,18.1,16.1,17.8,16.4,14.6,13.0,18.0,20.2,19.9,20.7],"z":2.13},"UST5Y":{"dates":["2024-12-17","2024-12-24","2024-12-31","2025-01-07","2025-01-14","2025-01-21","2025-01-28","2025-02-04","2025-02-11","2025-02-18","2025-02-25","2025-03-04","2025-03-11","2025-03-18","2025-03-25","2025-04-01","2025-04-08","2025-04-15","2025-04-22","2025-04-29","2025-05-06","2025-05-13","2025-05-20","2025-05-27","2025-06-03","2025-06-10","2025-06-17","2025-06-24","2025-07-01","2025-07-08","2025-07-15","2025-07-22","2025-07-29","2025-08-05","2025-08-12","2025-08-19","2025-08-26","2025-09-02","2025-09-09","2025-09-16","2025-09-23","2025-09-30","2025-10-07","2025-10-14","2025-10-21","2025-10-28","2025-11-04","2025-11-10","2025-11-18","2025-11-25","2025-12-02","2025-12-09","2025-12-16","2025-12-23","2025-12-30","2026-01-06","2026-01-13","2026-01-20","2026-01-27","2026-02-03","2026-02-10","2026-02-17","2026-02-24","2026-03-03","2026-03-10","2026-03-17","2026-03-24","2026-03-31","2026-04-07","2026-04-14","2026-04-21","2026-04-28","2026-05-05","2026-05-12","2026-05-19","2026-05-26","2026-06-02","2026-06-09","2026-06-16","2026-06-23","2026-06-30","2026-07-07","2026-07-14","2026-07-21","2026-07-28","2026-08-04","2026-08-11","2026-08-18","2026-08-25","2026-09-01","2026-09-08","2026-09-15","2026-09-22","2026-09-29","2026-10-06","2026-10-13","2026-10-20","2026-10-27","2026-11-03","2026-11-10","2026-11-17","2026-11-24","2026-12-01","2026-12-08"],"long":[433550,491203,441387,410305,389600,373191,413239,382548,389612,382074,345018,349815,416172,395577,373972,440718,426517,355864,448393,476651,447593,387479,394327,327112,371597,347220,424105,460583,472959,425459,432728,451194,479460,583546,558708,567638,533604,491730,454436,497666,461171,508575,461024,486802,461375,441505,389902,361327,384540,391386,325132,317556,376051,432586,449714,440417,440156,448775,460343,439055,507872,526544,562606,423714,440623,477674,503961,504573,557177,532791,546462,447149,413226,505892,546941,454592,442026,418131,480519,485938,545213,434606,387093,376886,426056,355222,410975,379397,509359,423855,492845,537093,649403,662168,541071,533600,442604,466758,372208,370386,427726,502375,480637,495049],"short":[-3159471,-3257727,-3282494,-3222943,-3117048,-3069688,-3142140,-3422236,-3445655,-3263234,-3200484,-3493317,-3541563,-3568617,-3554533,-3780738,-3700019,-3642930,-3893468,-4101770,-4117355,-3876357,-3866964,-3783154,-3834359,-3825676,-3914071,-4008575,-4030243,-3925367,-3911482,-3847034,-3856597,-3897999,-3924843,-3917255,-3821814,-4000469,-3923707,-3818579,-3760338,-3622739,-3651612,-3609218,-3626155,-3730990,-3722994,-3748739,-3638605,-3567653,-3672269,-3751341,-3753534,-3824067,-3852367,-3817889,-3708671,-3675546,-3571183,-3623676,-3627624,-3637586,-3610168,-3527657,-3526542,-3395243,-3089685,-3068127,-2997256,-2987909,-2955048,-2855521,-2864067,-2855097,-2853388,-2525945,-2699621,-2648487,-2695129,-2651511,-2691503,-2609468,-2543843,-2508314,-2534694,-2566661,-2558719,-2549211,-2621169,-2626543,-2559134,-2524021,-2507465,-2647955,-2668638,-2637991,-2560148,-2544618,-2687724,-2699468,-2652424,-2621581,-2689175,-2716977],"net":[-2725921,-2766524,-2841107,-2812638,-2727448,-2696497,-2728901,-3039688,-3056043,-2881160,-2855466,-3143502,-3125391,-3173040,-3180561,-3340020,-3273502,-3287066,-3445075,-3625119,-3669762,-3488878,-3472637,-3456042,-3462762,-3478456,-3489966,-3547992,-3557284,-3499908,-3478754,-3395840,-3377137,-3314453,-3366135,-3349617,-3288210,-3508739,-3469271,-3320913,-3299167,-3114164,-3190588,-3122416,-3164780,-3289485,-3333092,-3387412,-3254065,-3176267,-3347137,-3433785,-3377483,-3391481,-3402653,-3377472,-3268515,-3226771,-3110840,-3184621,-3119752,-3111042,-3047562,-3103943,-3085919,-2917569,-2585724,-2563554,-2440079,-2455118,-2408586,-2408372,-2450841,-2349205,-2306447,-2071353,-2257595,-2230356,-2214610,-2165573,-2146290,-2174862,-2156750,-2131428,-2108638,-2211439,-2147744,-2169814,-2111810,-2202688,-2066289,-1986928,-1858062,-1985787,-2127567,-2104391,-2117544,-2077860,-2315516,-2329082,-2224698,-2119206,-2208538,-2221928],"pctile":[2.5,2.4,2.0,2.3,2.8,3.2,2.8,1.5,1.3,2.0,2.3,0.6,0.8,0.5,0.5,0.1,0.4,0.3,0.1,0.1,0.1,0.3,0.4,0.5,0.5,0.4,0.3,0.3,0.3,0.5,0.8,1.4,1.5,1.8,1.6,1.7,2.1,0.5,1.2,2.2,2.4,3.9,3.1,3.9,3.4,2.5,2.2,1.7,3.2,3.6,2.1,1.6,1.9,1.8,1.7,2.2,3.7,3.9,5.5,4.3,5.4,5.6,6.4,5.8,6.1,7.2,9.2,9.4,9.7,9.7,9.8,9.9,9.7,10.3,10.5,10.8,10.6,10.7,10.8,10.9,11.0,10.9,11.1,11.2,11.3,10.8,11.2,11.0,11.6,10.9,12.2,12.6,14.3,12.6,11.6,11.9,11.7,12.2,10.2,10.2,10.8,11.9,11.0,10.8],"z":1.0},"UST10Y":{"dates":["2024-12-17","2024-12-24","2024-12-31","2025-01-07","2025-01-14","2025-01-21","2025-01-28","2025-02-04","2025-02-11","2025-02-18","2025-02-25","2025-03-04","2025-03-11","2025-03-18","2025-03-25","2025-04-01","2025-04-08","2025-04-15","2025-04-22","2025-04-29","2025-05-06","2025-05-13","2025-05-20","2025-05-27","2025-06-03","2025-06-10","2025-06-17","2025-06-24","2025-07-01","2025-07-08","2025-07-15","2025-07-22","2025-07-29","2025-08-05","2025-08-12","2025-08-19","2025-08-26","2025-09-02","2025-09-09","2025-09-16","2025-09-23","2025-09-30","2025-10-07","2025-10-14","2025-10-21","2025-10-28","2025-11-04","2025-11-10","2025-11-18","2025-11-25","2025-12-02","2025-12-09","2025-12-16","2025-12-23","2025-12-30","2026-01-06","2026-01-13","2026-01-20","2026-01-27","2026-02-03","2026-02-10","2026-02-17","2026-02-24","2026-03-03","2026-03-10","2026-03-17","2026-03-24","2026-03-31","2026-04-07","2026-04-14","2026-04-21","2026-04-28","2026-05-05","2026-05-12","2026-05-19","2026-05-26","2026-06-02","2026-06-09","2026-06-16","2026-06-23","2026-06-30","2026-07-07","2026-07-14","2026-07-21","2026-07-28","2026-08-04","2026-08-11","2026-08-18","2026-08-25","2026-09-01","2026-09-08","2026-09-15","2026-09-22","2026-09-29","2026-10-06","2026-10-13","2026-10-20","2026-10-27","2026-11-03","2026-11-10","2026-11-17","2026-11-24","2026-12-01","2026-12-08"],"long":[285142,316126,318360,425270,493736,449978,472077,505277,503823,530433,475999,419784,385447,349415,424081,347325,214158,201132,204338,237175,191813,193076,198299,187765,247132,244639,248390,351813,334595,270550,294651,296657,305106,392296,371226,316923,279703,348005,432190,517136,509502,531870,449760,456155,522549,516974,493775,542889,593164,674657,706619,577108,498294,527617,447219,431405,479823,555759,353736,367330,424385,460633,533660,514356,481758,473749,513011,378053,332646,328463,275795,341888,325504,378452,413821,405403,398043,349939,298774,328812,354091,417214,387963,382342,309480,270266,341893,352319,316808,376506,391836,440415,468569,510579,510611,489362,567553,506310,585873,586834,539725,543465,600018,589601],"short":[-1906348,-1788593,-1821263,-1865453,-1761347,-1802008,-2032824,-2015295,-2048572,-1913104,-1807498,-1839682,-1818554,-1942186,-1979943,-1987738,-2087845,-2012009,-1981285,-2070536,-2228175,-2132082,-2145615,-2114026,-2198795,-2187895,-2265686,-2266214,-2368934,-2328835,-2268238,-2226817,-2503548,-2638835,-2701378,-2733883,-2814319,-2875945,-2851260,-2920409,-2851346,-2811864,-2766523,-2796690,-2907001,-2876359,-2789803,-2829589,-2954775,-3033973,-2960717,-2858231,-2764315,-2825944,-2805356,-2767144,-2750684,-2647983,-2507898,-2456455,-2455302,-2520883,-2521440,-2436925,-2360686,-2408677,-2361776,-2333784,-2308331,-2338434,-2316070,-2437687,-2329352,-2335394,-2366558,-2411383,-2361137,-2329450,-2381010,-2267559,-2323942,-2421237,-2467616,-2447147,-2465219,-2501936,-2505607,-2581332,-2451147,-2439008,-2330590,-2308541,-2395516,-2547011,-2650396,-2695299,-2674777,-2733585,-2848183,-2888161,-3022168,-3110381,-3068482,-3206986],"net":[-1621206,-1472467,-1502903,-1440183,-1267611,-1352030,-1560747,-1510018,-1544749,-1382671,-1331499,-1419898,-1433107,-1592771,-1555862,-1640413,-1873687,-1810877,-1776947,-1833361,-2036362,-1939006,-1947316,-1926261,-1951663,-1943256,-2017296,-1914401,-2034339,-2058285,-1973587,-1930160,-2198442,-2246539,-2330152,-2416960,-2534616,-2527940,-2419070,-2403273,-2341844,-2279994,-2316763,-2340535,-2384452,-2359385,-2296028,-2286700,-2361611,-2359316,-2254098,-2281123,-2266021,-2298327,-2358137,-2335739,-2270861,-2092224,-2154162,-2089125,-2030917,-2060250,-1987780,-1922569,-1878928,-1934928,-1848765,-1955731,-1975685,-2009971,-2040275,-2095799,-2003848,-1956942,-1952737,-2005980,-1963094,-1979511,-2082236,-1938747,-1969851,-2004023,-2079653,-2064805,-2155739,-2231670,-2163714,-2229013,-2134339,-2062502,-1938754,-1868126,-1926947,-2036432,-2139785,-2205937,-2107224,-2227275,-2262310,-2301327,-2482443,-2566916,-2468464,-2617385],"pctile":[2.3,3.4,3.1,4.2,7.6,6.3,2.7,3.0,2.8,5.8,7.0,5.0,4.8,2.4,2.9,2.2,1.3,1.6,1.7,1.4,0.5,1.1,1.0,1.6,1.0,1.2,0.7,2.0,0.7,0.5,1.1,2.1,0.1,0.1,0.1,0.1,0.1,0.2,0.3,0.5,0.6,0.8,0.8,0.7,0.6,0.7,1.2,1.3,0.7,0.9,1.7,1.6,1.8,1.4,1.0,1.3,2.1,2.7,2.7,2.9,3.6,3.2,4.0,5.3,5.5,4.8,5.8,4.4,4.1,3.9,3.4,2.8,4.2,4.8,5.0,4.2,4.9,4.5,3.2,5.9,4.9,4.4,3.2,3.3,2.7,2.4,2.7,2.5,3.1,3.9,6.8,7.9,7.5,4.3,3.1,2.5,3.4,2.5,2.2,1.5,0.3,0.1,0.5,0.1],"z":-1.97},"USD":{"dates":["2024-12-17","2024-12-24","2024-12-31","2025-01-07","2025-01-14","2025-01-21","2025-01-28","2025-02-04","2025-02-11","2025-02-18","2025-02-25","2025-03-04","2025-03-11","2025-03-18","2025-03-25","2025-04-01","2025-04-08","2025-04-15","2025-04-22","2025-04-29","2025-05-06","2025-05-13","2025-05-20","2025-05-27","2025-06-03","2025-06-10","2025-06-17","2025-06-24","2025-07-01","2025-07-08","2025-07-15","2025-07-22","2025-07-29","2025-08-05","2025-08-12","2025-08-19","2025-08-26","2025-09-02","2025-09-09","2025-09-16","2025-09-23","2025-09-30","2025-10-07","2025-10-14","2025-10-21","2025-10-28","2025-11-04","2025-11-10","2025-11-18","2025-11-25","2025-12-02","2025-12-09","2025-12-16","2025-12-23","2025-12-30","2026-01-06","2026-01-13","2026-01-20","2026-01-27","2026-02-03","2026-02-10","2026-02-17","2026-02-24","2026-03-03","2026-03-10","2026-03-17","2026-03-24","2026-03-31","2026-04-07","2026-04-14","2026-04-21","2026-04-28","2026-05-05","2026-05-12","2026-05-19","2026-05-26","2026-06-02","2026-06-09","2026-06-16","2026-06-23","2026-06-30","2026-07-07","2026-07-14","2026-07-21","2026-07-28","2026-08-04","2026-08-11","2026-08-18","2026-08-25","2026-09-01","2026-09-08","2026-09-15","2026-09-22","2026-09-29","2026-10-06","2026-10-13","2026-10-20","2026-10-27","2026-11-03","2026-11-10","2026-11-17","2026-11-24","2026-12-01","2026-12-08"],"long":[14577,15542,14641,14064,14541,15090,14209,13734,14117,15966,15680,19095,21509,15256,15453,15316,11631,16141,20902,21178,24122,14645,17660,20000,17090,19331,11452,10723,14869,13952,14235,12807,8729,7706,7595,8676,12375,11357,18991,10373,11700,5597,6309,4026,3992,5884,8077,7930,7427,8860,6466,6908,11803,13485,14671,15398,11659,10984,16061,14169,14696,12894,12120,10139,8867,11169,10923,11243,9727,10581,9556,8782,7407,9720,11286,11356,13727,15886,16240,17440,15604,14930,13066,16361,17528,16271,15398,15198,16343,16024,15338,12118,12977,15622,15283,19008,18063,16907,18677,20104,21235,20257,18752,15798],"short":[-22196,-25232,-23919,-25606,-22889,-17058,-13702,-11901,-11648,-10461,-9074,-9095,-7340,-15553,-15640,-13335,-8097,-8030,-11429,-10546,-12190,-6360,-7398,-7289,-7332,-6341,-9297,-11113,-12117,-12344,-10896,-11890,-11594,-13762,-14215,-12483,-14295,-12114,-15755,-16279,-16912,-16928,-18760,-20562,-21822,-21166,-28935,-28072,-30763,-33645,-29734,-28168,-14010,-14811,-14673,-14632,-14968,-15106,-15686,-13412,-12047,-11002,-11270,-14686,-20550,-16784,-17844,-20075,-18368,-13676,-11965,-11943,-13212,-14471,-23002,-23886,-24839,-29542,-18110,-22792,-21184,-19384,-17932,-18299,-19129,-12422,-9626,-7086,-7154,-8891,-9152,-17027,-17472,-15261,-14419,-16932,-14880,-13749,-15366,-17254,-22486,-20822,-20298,-19578],"net":[-7619,-9690,-9278,-11542,-8348,-1968,507,1833,2469,5505,6606,10000,14169,-297,-187,1981,3534,8111,9473,10632,11932,8285,10262,12711,9758,12990,2155,-390,2752,1608,3339,917,-2865,-6056,-6620,-3807,-1920,-757,3236,-5906,-5212,-11331,-12451,-16536,-17830,-15282,-20858,-20142,-23336,-24785,-23268,-21260,-2207,-1326,-2,766,-3309,-4122,375,757,2649,1892,850,-4547,-11683,-5615,-6921,-8832,-8641,-3095,-2409,-3161,-5805,-4751,-11716,-12530,-11112,-13656,-1870,-5352,-5580,-4454,-4866,-1938,-1601,3849,5772,8112,9189,7133,6186,-4909,-4495,361,864,2076,3183,3158,3311,2850,-1251,-565,-1546,-3780],"pctile":[30.0,25.0,26.3,18.8,28.6,49.3,56.9,62.4,64.6,75.4,77.6,84.2,90.7,53.9,54.4,63.1,68.6,80.6,83.1,85.3,88.6,80.7,84.2,89.7,83.5,89.9,62.6,53.0,65.3,60.1,67.6,57.6,45.3,35.9,33.4,43.3,48.4,52.0,67.5,36.5,39.0,19.0,15.4,10.4,8.7,12.1,5.4,6.2,3.9,2.6,4.1,5.1,47.9,50.8,55.1,57.5,44.9,42.7,56.1,57.6,65.7,62.7,58.1,41.6,18.3,38.2,32.4,27.1,27.7,45.4,47.4,45.3,37.6,41.2,18.1,15.5,20.9,14.1,49.7,39.4,38.6,42.3,41.4,49.5,50.5,70.7,76.2,81.1,83.1,79.2,76.7,40.9,41.9,56.5,59.0,64.0,68.5,68.3,68.9,67.2,51.4,53.3,50.0,43.7],"z":-0.1},"WTI":{"dates":["2024-12-17","2024-12-24","2024-12-31","2025-01-07","2025-01-14","2025-01-21","2025-01-28","2025-02-04","2025-02-11","2025-02-18","2025-02-25","2025-03-04","2025-03-11","2025-03-18","2025-03-25","2025-04-01","2025-04-08","2025-04-15","2025-04-22","2025-04-29","2025-05-06","2025-05-13","2025-05-20","2025-05-27","2025-06-03","2025-06-10","2025-06-17","2025-06-24","2025-07-01","2025-07-08","2025-07-15","2025-07-22","2025-07-29","2025-08-05","2025-08-12","2025-08-19","2025-08-26","2025-09-02","2025-09-09","2025-09-16","2025-09-23","2025-09-30","2025-10-07","2025-10-14","2025-10-21","2025-10-28","2025-11-04","2025-11-10","2025-11-18","2025-11-25","2025-12-02","2025-12-09","2025-12-16","2025-12-23","2025-12-30","2026-01-06","2026-01-13","2026-01-20","2026-01-27","2026-02-03","2026-02-10","2026-02-17","2026-02-24","2026-03-03","2026-03-10","2026-03-17","2026-03-24","2026-03-31","2026-04-07","2026-04-14","2026-04-21","2026-04-28","2026-05-05","2026-05-12","2026-05-19","2026-05-26","2026-06-02","2026-06-09","2026-06-16","2026-06-23","2026-06-30","2026-07-07","2026-07-14","2026-07-21","2026-07-28","2026-08-04","2026-08-11","2026-08-18","2026-08-25","2026-09-01","2026-09-08","2026-09-15","2026-09-22","2026-09-29","2026-10-06","2026-10-13","2026-10-20","2026-10-27","2026-11-03","2026-11-10","2026-11-17","2026-11-24","2026-12-01","2026-12-08"],"long":[7996,8287,8226,9712,23294,24584,24049,25551,19723,20114,22086,21851,15838,17491,24331,22791,17519,17518,15396,10229,7195,7487,8391,7348,7824,6229,9809,7700,6007,4209,4289,3337,3932,6073,3965,2545,4451,3017,2951,3113,2741,5559,6720,7550,8008,10593,14525,16213,13986,13312,13343,12975,3584,4255,3903,4898,9692,6900,6784,19371,18177,26757,12583,18682,7879,7867,7849,7191,7883,8233,8184,10674,9415,4410,4519,5081,6038,5871,3458,3786,3826,5080,4808,9126,11360,15256,15527,12816,14224,13651,14482,20195,20197,19556,18871,15990,16334,13952,13415,10969,20031,20325,16274,12509],"short":[-62508,-50246,-50490,-51637,-41751,-42468,-40929,-45760,-48933,-54267,-53300,-53341,-54777,-59626,-51984,-53806,-51378,-52000,-51670,-50137,-60878,-56699,-60281,-65209,-68946,-68487,-69515,-69149,-72114,-69369,-65431,-64969,-62552,-65526,-61501,-47002,-45313,-43796,-43537,-39000,-36935,-36458,-36259,-35753,-38801,-41680,-44220,-42196,-42985,-40446,-37061,-37784,-38192,-37992,-40425,-42973,-47067,-45222,-45502,-41173,-38694,-46236,-35967,-35771,-36024,-39154,-37129,-41005,-43573,-53467,-49155,-48507,-46736,-48201,-39396,-35939,-32732,-33439,-27124,-22173,-18483,-20497,-29028,-26334,-21319,-22346,-23963,-23512,-24583,-24398,-24169,-30217,-25031,-22254,-23405,-21056,-21047,-22952,-25233,-25081,-19819,-21302,-20091,-19614],"net":[-54512,-41959,-42264,-41925,-18457,-17884,-16880,-20209,-29210,-34153,-31214,-31490,-38939,-42135,-27653,-31015,-33859,-34482,-36274,-39908,-53683,-49212,-51890,-57861,-61122,-62258,-59706,-61449,-66107,-65160,-61142,-61632,-58620,-59453,-57536,-44457,-40862,-40779,-40586,-35887,-34194,-30899,-29539,-28203,-30793,-31087,-29695,-25983,-28999,-27134,-23718,-24809,-34608,-33737,-36522,-38075,-37375,-38322,-38718,-21802,-20517,-19479,-23384,-17089,-28145,-31287,-29280,-33814,-35690,-45234,-40971,-37833,-37321,-43791,-34877,-30858,-26694,-27568,-23666,-18387,-14657,-15417,-24220,-17208,-9959,-7090,-8436,-10696,-10359,-10747,-9687,-10022,-4834,-2698,-4534,-5066,-4713,-9000,-11818,-14112,212,-977,-3817,-7105],"pctile":[0.6,3.6,3.6,3.8,14.5,15.1,15.4,13.4,9.5,7.3,8.7,8.6,4.9,3.7,10.8,9.3,8.0,7.2,6.3,4.5,0.8,1.6,1.0,0.1,0.1,0.1,0.4,0.2,0.1,0.2,0.6,0.5,1.1,1.1,1.4,4.5,6.0,6.1,6.3,8.8,10.0,12.1,12.9,13.3,12.1,11.9,13.1,14.9,13.4,14.5,16.0,15.8,9.3,10.7,8.4,7.2,7.8,7.2,7.2,17.6,18.5,19.3,17.0,20.8,14.4,12.2,13.9,11.1,9.5,4.0,5.8,7.8,8.3,4.8,10.3,13.7,16.4,16.0,18.1,21.4,23.0,22.7,17.9,22.2,26.2,28.9,27.8,25.7,26.0,25.5,26.6,26.4,31.4,33.6,31.5,30.9,31.4,27.2,24.6,23.3,36.7,35.8,32.9,29.2],"z":1.71},"GOLD":{"dates":["2024-12-17","2024-12-24","2024-12-31","2025-01-07","2025-01-14","2025-01-21","2025-01-28","2025-02-04","2025-02-11","2025-02-18","2025-02-25","2025-03-04","2025-03-11","2025-03-18","2025-03-25","2025-04-01","2025-04-08","2025-04-15","2025-04-22","2025-04-29","2025-05-06","2025-05-13","2025-05-20","2025-05-27","2025-06-03","2025-06-10","2025-06-17","2025-06-24","2025-07-01","2025-07-08","2025-07-15","2025-07-22","2025-07-29","2025-08-05","2025-08-12","2025-08-19","2025-08-26","2025-09-02","2025-09-09","2025-09-16","2025-09-23","2025-09-30","2025-10-07","2025-10-14","2025-10-21","2025-10-28","2025-11-04","2025-11-10","2025-11-18","2025-11-25","2025-12-02","2025-12-09","2025-12-16","2025-12-23","2025-12-30","2026-01-06","2026-01-13","2026-01-20","2026-01-27","2026-02-03","2026-02-10","2026-02-17","2026-02-24","2026-03-03","2026-03-10","2026-03-17","2026-03-24","2026-03-31","2026-04-07","2026-04-14","2026-04-21","2026-04-28","2026-05-05","2026-05-12","2026-05-19","2026-05-26","2026-06-02","2026-06-09","2026-06-16","2026-06-23","2026-06-30","2026-07-07","2026-07-14","2026-07-21","2026-07-28","2026-08-04","2026-08-11","2026-08-18","2026-08-25","2026-09-01","2026-09-08","2026-09-15","2026-09-22","2026-09-29","2026-10-06","2026-10-13","2026-10-20","2026-10-27","2026-11-03","2026-11-10","2026-11-17","2026-11-24","2026-12-01","2026-12-08"],"long":[201880,186099,182128,191873,206968,226964,227871,240485,229071,222538,212694,204965,204907,220879,213505,204833,175393,168400,166360,150715,144383,144410,149149,147502,159966,160680,167646,163829,165086,164685,172657,194753,170918,186304,182337,173388,175494,196127,198907,195347,198826,184199,170587,152187,135503,138605,130688,134155,130222,136979,140143,143383,152873,160581,148642,146445,158825,163668,143321,118936,119232,123011,121233,123456,125077,130147,119562,120092,120726,125422,123681,122257,123353,127242,122894,124277,129367,126280,128043,131102,134577,134941,136905,141487,135093,139809,148634,154595,159819,149721,145804,142394,135699,131711,127101,124747,120970,122508,122283,127406,121994,122882,120824,124338],"short":[-18378,-20602,-15959,-14232,-11346,-11095,-17331,-30952,-34268,-37209,-32882,-38307,-37331,-37045,-38773,-62834,-44407,-43546,-45458,-44820,-42292,-43183,-41520,-36686,-36384,-36589,-37135,-38701,-34726,-35743,-35930,-34819,-36662,-32317,-34050,-36003,-33577,-34625,-35388,-36376,-38277,-38972,-40828,-43877,-43276,-34446,-30143,-30068,-32017,-27670,-19819,-19835,-20277,-24311,-22602,-23232,-24080,-26224,-25162,-26864,-27210,-27118,-25259,-25539,-26678,-28104,-27941,-27278,-30694,-30281,-30705,-32505,-29099,-29227,-29354,-26831,-17188,-20417,-14322,-15707,-14486,-18780,-16126,-16656,-15298,-9043,-10972,-12947,-15072,-12950,-10832,-9278,-8310,-11393,-16114,-17658,-16764,-16946,-18669,-15065,-19052,-21471,-28530,-25487],"net":[183502,165497,166169,177641,195622,215869,210540,209533,194803,185329,179812,166658,167576,183834,174732,141999,130986,124854,120902,105895,102091,101227,107629,110816,123582,124091,130511,125128,130360,128942,136727,159934,134256,153987,148287,137385,141917,161502,163519,158971,160549,145227,129759,108310,92227,104159,100545,104087,98205,109309,120324,123548,132596,136270,126040,123213,134745,137444,118159,92072,92022,95893,95974,97917,98399,102043,91621,92814,90032,95141,92976,89752,94254,98015,93540,97446,112179,105863,113721,115395,120091,116161,120779,124831,119795,130766,137662,141648,144747,136771,134972,133116,127389,120318,110987,107089,104206,105562,103614,112341,102942,101411,92294,98851],"pctile":[85.1,77.7,77.9,82.6,88.9,95.0,93.4,92.8,88.2,85.0,83.0,77.5,77.6,84.8,80.1,66.8,62.6,60.0,58.5,51.5,49.8,49.2,52.5,54.4,59.5,59.8,62.6,60.4,62.4,61.9,65.5,75.7,64.1,73.5,70.0,65.4,67.1,76.4,76.8,75.5,76.0,68.5,61.5,52.3,44.7,49.6,48.0,49.5,47.0,53.1,57.7,58.7,62.9,65.2,60.2,58.5,64.2,65.5,56.7,44.0,43.9,45.5,45.7,46.7,46.8,48.6,43.4,44.2,41.8,44.9,44.3,41.5,44.8,47.0,44.6,46.6,54.8,51.0,55.5,56.5,58.1,56.5,58.4,60.3,57.9,63.3,66.7,67.9,69.7,66.1,65.0,63.8,61.4,57.7,53.3,50.8,49.2,50.0,48.6,54.4,48.4,47.6,42.8,46.4],"z":-0.94}};
+var cotChartIds=[];
+Object.keys(COTC).forEach(function(k){
+  var el=document.getElementById("cot-chart-"+k);if(!el)return;
+  var d=COTC[k];
+  if(!d||!d.dates||!d.dates.length){el.innerHTML="<div style=\"color:#7c8aa0;font-size:12px;padding:20px 0\">chart data unavailable</div>";return;}
+  var traces=[
+    {x:d.dates,y:d.long,type:"bar",name:"long",marker:{color:"rgba(16,185,129,0.42)"},hovertemplate:"%{x}<br>long %{y:,}<extra></extra>"},
+    {x:d.dates,y:d.short,type:"bar",name:"short",marker:{color:"rgba(239,68,68,0.42)"},hovertemplate:"%{x}<br>short %{y:,}<extra></extra>"},
+    {x:d.dates,y:d.net,type:"scatter",mode:"lines",name:"net",line:{color:"#e2e8f0",width:2},hovertemplate:"%{x}<br>net %{y:,}<extra></extra>"},
+    {x:d.dates,y:d.pctile,type:"scatter",mode:"lines",name:"pctile",yaxis:"y2",line:{color:"#f59e0b",width:1.5,dash:"dash"},hovertemplate:"%{x}<br>pctile %{y:.0f}<extra></extra>"}
+  ];
+  var ann=[];
+  if(d.z!==null&&d.z!==undefined){ann.push({xref:"paper",yref:"paper",x:0.02,y:0.98,xanchor:"left",yanchor:"top",text:"z "+(d.z>=0?"+":"")+d.z.toFixed(1),showarrow:false,font:{size:12,color:"#cbd5e1"},bgcolor:"rgba(20,23,32,0.72)"});}
+  var lastP=d.pctile.length?d.pctile[d.pctile.length-1]:null;
+  if(lastP!==null&&lastP!==undefined){ann.push({xref:"paper",yref:"paper",x:0.98,y:0.98,xanchor:"right",yanchor:"top",text:"pctl "+lastP.toFixed(0),showarrow:false,font:{size:12,color:"#f59e0b"}});}
+  var lay=Object.assign({},T,{barmode:"relative",height:230,hovermode:"x unified",margin:{l:44,r:38,t:8,b:40},
+    shapes:[{type:"line",x0:0,x1:1,xref:"paper",y0:0,y1:0,line:{color:"#475569",width:1}}],
+    annotations:ann,
+    xaxis:Object.assign({},T.xaxis,{type:"date",tickangle:-30,nticks:6}),
+    yaxis:Object.assign({},T.yaxis,{title:{text:"contracts",font:{size:12}},zerolinecolor:"#475569"}),
+    yaxis2:{overlaying:"y",side:"right",range:[0,100],showgrid:false,zeroline:false,tickfont:{size:12,color:"#f59e0b"},fixedrange:true}});
+  Plotly.newPlot("cot-chart-"+k,traces,lay,CFG);
+  cotChartIds.push("cot-chart-"+k);
+});
+var MFD={};
+var MFD_LAYOUT={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",font:{color:"#94a3b8",size:12},
+  margin:{l:46,r:56,t:8,b:36},hovermode:"x unified",autosize:true};
+var MFD_RANGE_MONTHS={"3M":3,"6M":6,"1Y":12,"3Y":36};
+function mfdFmt(v,unit){if(v===null||v===undefined||isNaN(v))return "";
+  if(unit==="pct")return v.toFixed(2)+"%";if(unit==="bp")return Math.round(v).toLocaleString()+" bp";
+  if(unit==="pp")return v.toFixed(2)+" pp";if(unit==="score")return Math.round(v)+"";if(unit==="gex")return (v>=0?"+":"")+v.toFixed(2)+"bn";if(unit==="ratio")return v.toFixed(3);if(unit==="price")return "$"+v.toFixed(2);if(unit==="x")return v.toFixed(2)+"x";if(unit==="$B")return "$"+(v<10?v.toFixed(1):Math.round(v).toLocaleString())+"B";if(unit==="$T")return "$"+v.toFixed(2)+"T";return v.toFixed(2);}
+function mfdRangeFor(c,label){
+  var last=null;c.traces.forEach(function(t){if(t.x.length){var d=t.x[t.x.length-1];if(!last||d>last)last=d;}});
+  if(!last||label==="Max")return null;
+  var d=new Date(last+"T00:00:00Z");d.setUTCMonth(d.getUTCMonth()-MFD_RANGE_MONTHS[label]);
+  var first=null;c.traces.forEach(function(t){if(t.x.length&&(!first||t.x[0]<first))first=t.x[0];});
+  if(first){var f=new Date(first+"T00:00:00Z");f.setUTCDate(f.getUTCDate()-2);if(f>d)d=f;}
+  var end=new Date(last+"T00:00:00Z");end.setUTCDate(end.getUTCDate()+3);
+  return [d.toISOString().slice(0,10),end.toISOString().slice(0,10)];}
+function mfdDraw(c,label){
+  var el=document.getElementById(c.id);if(!el||typeof Plotly==="undefined")return;
+  var traces=c.traces.map(function(t){
+    var o={x:t.x,y:t.y,name:t.name,hovertemplate:"%{y:,.2f}"};
+    if(t.type==="bar"){o.type="bar";o.marker={color:t.colors||t.color};}
+    else{o.type="scatter";o.mode="lines";o.line={color:t.color,width:t.width||(c.mini?2.6:2)};if(t.dash)o.line.dash=t.dash;if(c.stacked){o.stackgroup="one";o.fillcolor=t.color+"55";}}
+    return o;});
+  if(c.mini&&c.traces[0].type!=="bar"&&c.traces[0].x.length){var t0=c.traces[0],li=t0.x.length-1;
+    traces.push({x:[t0.x[li]],y:[t0.y[li]],type:"scatter",mode:"markers",marker:{color:t0.color,size:8,line:{color:"#0d0f14",width:1.5}},showlegend:false,hoverinfo:"skip"});}
+  var shapes=[],ann=[];
+  (c.refs||[]).forEach(function(r){
+    shapes.push({type:"line",xref:"paper",x0:0,x1:1,yref:"y",y0:r.y,y1:r.y,line:{color:r.color,width:1,dash:"dot"}});
+    ann.push({xref:"paper",x:(c.traces[0].type==="bar"?0.99:0.01),xanchor:(c.traces[0].type==="bar"?"right":"left"),yref:"y",y:r.y,yanchor:"bottom",text:r.label,showarrow:false,font:{size:10,color:r.color}});});
+  if(c.band){shapes.push({type:"rect",xref:"x",x0:c.band.x0,x1:c.band.x1,yref:"paper",y0:0,y1:1,fillcolor:"rgba(148,163,184,0.13)",line:{width:0},layer:"below"});
+    ann.push({xref:"x",x:c.band.x0,xanchor:"right",yref:"paper",y:1,yanchor:"top",text:c.band.label,showarrow:false,font:{size:11,color:"#cbd5e1"},xshift:-3});}
+  (c.vlines||[]).forEach(function(v){
+    shapes.push({type:"line",xref:"x",x0:v.x,x1:v.x,yref:"paper",y0:0,y1:1,line:{color:"#a5b4fc",width:1,dash:"dash"}});
+    ann.push({xref:"x",x:v.x,xanchor:"left",yref:"paper",y:1,yanchor:"top",text:v.label,showarrow:false,font:{size:10,color:"#a5b4fc"}});});
+  if(!c.stacked&&c.traces.length<=3){c.traces.forEach(function(t){
+    if(t.type==="bar"||!t.x.length||t.nolabel)return;
+    ann.push({xref:"x",x:t.x[t.x.length-1],xanchor:"left",yref:"y",y:t.y[t.y.length-1],text:mfdFmt(t.y[t.y.length-1],c.unit),
+      showarrow:false,font:{size:11,color:t.color},xshift:4});});}
+  var lay=JSON.parse(JSON.stringify(MFD_LAYOUT));
+  lay.shapes=shapes;lay.annotations=ann;lay.showlegend=c.traces.length>1;if(c.barmode)lay.barmode=c.barmode;
+  lay.legend={orientation:"h",y:-0.22,font:{size:11}};if(lay.showlegend)lay.margin.b=58;
+  if(c.mini){lay.margin={l:40,r:54,t:8,b:lay.showlegend?44:22};lay.legend={orientation:"h",y:-0.16,font:{size:10}};}
+  lay.xaxis={gridcolor:"#1e2433",zerolinecolor:"#2d3748",tickfont:{size:11},nticks:5,fixedrange:true};
+  lay.yaxis={gridcolor:"#1e2433",zerolinecolor:"#2d3748",tickfont:{size:11},automargin:true,fixedrange:true,
+    ticksuffix:c.unit==="pct"?"%":""};
+  var rng=mfdRangeFor(c,label||c.default_range||"1Y");if(rng){lay.xaxis.range=rng;}
+  var ys=[];(c.refs||[]).forEach(function(r){ys.push(r.y);});
+  Plotly.react(el,traces,lay,{responsive:true,displayModeBar:false});
+  if(rng){var vis=[];c.traces.forEach(function(t){t.x.forEach(function(d,i){if(d>=rng[0]&&d<=rng[1]&&t.y[i]!==null)vis.push(t.y[i]);});});
+    if(c.barmode==="relative"){var pos={},neg={};c.traces.forEach(function(t){if(t.type!=="bar")return;t.x.forEach(function(d,i){var v=t.y[i];if(v===null||d<rng[0]||d>rng[1])return;if(v>=0)pos[d]=(pos[d]||0)+v;else neg[d]=(neg[d]||0)+v;});});
+      Object.keys(pos).forEach(function(k){vis.push(pos[k]);});Object.keys(neg).forEach(function(k){vis.push(neg[k]);});}
+    if(vis.length){var all=vis.concat(ys.filter(function(y){var lo=Math.min.apply(null,vis),hi=Math.max.apply(null,vis);var pad=(hi-lo)*0.6||1;return y>=lo-pad&&y<=hi+pad;}));
+      var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pad=(hi-lo)*0.08||1;
+      Plotly.relayout(el,{"yaxis.range":[(c.traces[0].type==="bar"&&lo>0)?0:lo-pad,hi+pad]});}}}
+function mfdDrawSection(sec,label,init){(MFD[sec]||[]).forEach(function(c){mfdDraw(c,(init&&c.initial_range)||label);});}
+Object.keys(MFD).forEach(function(sec){
+  var first=(document.querySelector('.mod-ranges[data-sec="'+sec+'"] button.active')||{}).dataset;
+  mfdDrawSection(sec,first&&first.range,true);});
+document.querySelectorAll(".mod-ranges button").forEach(function(b){
+  b.addEventListener("click",function(){
+    var sec=b.dataset.sec;
+    document.querySelectorAll('.mod-ranges[data-sec="'+sec+'"] button').forEach(function(x){x.classList.toggle("active",x===b);});
+    mfdDrawSection(sec,b.dataset.range);});});
+document.addEventListener("toggle",function(ev){var d=ev.target;if(!d||!d.querySelectorAll)return;
+  d.querySelectorAll(".mfd-chart").forEach(function(el){if(typeof Plotly!=="undefined")Plotly.Plots.resize(el);});},true);
+window.addEventListener("resize",function(){document.querySelectorAll(".mfd-chart").forEach(function(el){if(el.offsetParent&&typeof Plotly!=="undefined")Plotly.Plots.resize(el);});});
+
+})();
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.sec-nav a'));
+  function openFor(id){var el=document.getElementById(id);if(!el)return;var d=el.tagName==='DETAILS'?el:el.closest('details.sec');if(d&&!d.open)d.open=true;}
+  links.forEach(function(a){a.addEventListener('click',function(ev){
+    var id=a.getAttribute('data-target');var el=document.getElementById(id);if(!el)return;ev.preventDefault();
+    openFor(id);var nav=document.querySelector('.sec-nav');var off=(nav?nav.offsetHeight:0)+6;
+    var y=el.getBoundingClientRect().top+window.pageYOffset-off;window.scrollTo({top:y,behavior:'smooth'});});});
+  document.querySelectorAll('.score,.stage').forEach(function(a){a.addEventListener('click',function(){var id=(a.getAttribute('href')||'').slice(1);openFor(id);});});
+  if('IntersectionObserver' in window){
+    var map={};links.forEach(function(a){map[a.getAttribute('data-target')]=a;});
+    var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){links.forEach(function(a){a.classList.remove('active');});
+      var a=map[en.target.id];if(a)a.classList.add('active');}});},{rootMargin:'-20% 0px -70% 0px'});
+    Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el);});}
+  document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){
+    var t=b.getAttribute('data-tabs'),i=b.getAttribute('data-i');
+    document.querySelectorAll('.tabs[data-tabs="'+t+'"] button').forEach(function(x){x.classList.toggle('active',x===b);});
+    document.querySelectorAll('.tab-pane[data-tabs="'+t+'"]').forEach(function(p){var on=p.getAttribute('data-i')===i;p.hidden=!on;
+      if(on&&typeof Plotly!=='undefined'){p.querySelectorAll('.js-plotly-plot').forEach(function(el){Plotly.Plots.resize(el);});}});});});
+  document.addEventListener('toggle',function(ev){var d=ev.target;if(!d||!d.querySelectorAll||!d.open||typeof Plotly==='undefined')return;
+    d.querySelectorAll('.js-plotly-plot').forEach(function(el){Plotly.Plots.resize(el);});},true);
+  if(window.matchMedia&&window.matchMedia('(max-width:640px)').matches){
+    document.querySelectorAll('details.sec[data-mobile="closed"]').forEach(function(d){d.open=false;});}
+})();
+
+</script><script src="ui/desk.js"></script></body></html>
