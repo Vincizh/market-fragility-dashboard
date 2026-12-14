@@ -16,31 +16,14 @@ import requests
 
 BASE = "https://kgc0418-tdw-data-0.s3.amazonaws.com/sec/eod"
 OUTPUT = Path("data/ai-credit.json")
-VERSION = 3
+VERSION = 4
 MAX_AGE = 7
 
 # Exact legal reference names, not a fuzzy ticker search. Related issuers
 # (Google LLC vs Alphabet, parent vs financing subsidiary) stay separate.
 GROUPS = {
-    "Financing": [
+    "Hyperscalers": [
         ("ORCL", "Oracle", "Oracle Corporation|Oracle Corp"),
-        ("9984", "SoftBank Group", "SoftBank Group Corp|SoftBank Group Corporation"),
-        ("SPACEX", "SpaceX", "Space Exploration Technologies Corp|Space Exploration Technologies Corporation"),
-        ("OPENAI", "OpenAI", "OpenAI Group PBC|OpenAI LLC"),
-    ],
-    "Neocloud": [
-        ("CRWV", "CoreWeave", "CoreWeave Inc"),
-        ("NBIS", "Nebius", "Nebius Group NV"),
-        ("IREN", "IREN", "IREN Limited"),
-        ("NSCALE", "Nscale", "Nscale plc"),
-        ("NSCALE-GH", "Nscale Global Holdings", "Nscale Global Holdings Limited|Nscale Global Holdings Ltd"),
-        ("LAMBDA", "Lambda", "Lambda Inc"),
-        ("CRUSOE", "Crusoe", "Crusoe Technologies LLC"),
-        ("FLUIDSTACK", "Fluidstack", "Fluidstack Limited|Fluidstack Ltd"),
-        ("SHAZ", "SharonAI", "SharonAI Holdings Inc"),
-        ("BTDR", "Bitdeer", "Bitdeer Technologies Group"),
-    ],
-    "Cloud & platforms": [
         ("MSFT", "Microsoft", "Microsoft Corp|Microsoft Corporation"),
         ("AMZN", "Amazon", "Amazon.com Inc"),
         ("GOOGL", "Alphabet", "Alphabet Inc"),
@@ -51,85 +34,26 @@ GROUPS = {
         ("BABA", "Alibaba Group", "Alibaba Group Holding Limited|Alibaba Group Holding Ltd"),
         ("0700", "Tencent", "Tencent Holdings Ltd|Tencent Holdings Limited"),
         ("BIDU", "Baidu", "Baidu Inc"),
-        ("CRM", "Salesforce", "Salesforce Inc|Salesforce.com Inc"),
-        ("DXC", "DXC Technology", "DXC Technology Company"),
+        ("BYTEDANCE", "ByteDance", "ByteDance Ltd|ByteDance Limited"),
+        ("HUAWEI", "Huawei", "Huawei Technologies Co Ltd|Huawei Technologies Co Limited"),
+        ("AWS", "Amazon Web Services", "Amazon Web Services Inc"),
+        ("OPENAI", "OpenAI", "OpenAI Group PBC"),
     ],
-    "Chips & hardware": [
-        ("NVDA", "NVIDIA", "NVIDIA Corporation|NVIDIA Corp"),
-        ("AVGO", "Broadcom", "Broadcom Inc"),
-        ("AMD", "AMD", "Advanced Micro Devices Inc"),
-        ("INTC", "Intel", "Intel Corporation|Intel Corp"),
-        ("TSM", "TSMC", "Taiwan Semiconductor Manufacturing Company Limited|Taiwan Semiconductor Manufacturing Co Ltd"),
-        ("000660", "SK hynix", "SK Hynix Inc"),
-        ("005930", "Samsung Electronics", "Samsung Electronics Co Ltd|Samsung Electronics Co Limited"),
-        ("MU", "Micron", "Micron Technology Inc"),
-        ("MRVL", "Marvell", "Marvell Technology Inc"),
-        ("QCOM", "Qualcomm", "Qualcomm Incorporated|Qualcomm Inc"),
-        ("ASML", "ASML", "ASML Holding NV"),
-        ("STM", "STMicroelectronics", "STMicroelectronics NV"),
-        ("IFX", "Infineon", "Infineon Technologies AG"),
-        ("NEC", "NEC", "NEC Corporation"),
-        ("6501", "Hitachi", "Hitachi Ltd"),
-        ("6758", "Sony Group", "Sony Group Corporation"),
-        ("DELL", "Dell Inc.", "Dell Inc"),
-        ("HPQ", "HP Inc.", "HP Inc"),
-        ("HPE", "Hewlett Packard Enterprise", "Hewlett Packard Enterprise Company"),
-        ("SMCI", "Super Micro Computer", "Super Micro Computer Inc"),
-        ("CSCO", "Cisco", "Cisco Systems Inc|Cisco Syss Inc"),
-        ("AVT", "Avnet", "Avnet Inc"),
-        ("ARW", "Arrow Electronics", "Arrow Electronics Inc"),
+    "Neocloud": [
+        ("CRWV", "CoreWeave", "CoreWeave Inc"),
+        ("NBIS", "Nebius", "Nebius Group NV"),
+        ("IREN", "IREN", "IREN Limited"),
+        ("NSCALE", "Nscale", "Nscale plc"),
+        ("NSCALE-GH", "Nscale Global Holdings", "Nscale Global Holdings Limited|Nscale Global Holdings Ltd"),
+        ("LAMBDA", "Lambda", "Lambda Inc"),
+        ("CRUSOE", "Crusoe", "Crusoe Technologies LLC"),
+        ("FLUIDSTACK", "Fluidstack", "Fluidstack Limited|Fluidstack Ltd"),
+        ("SHAZ", "Sharon AI", "SharonAI Holdings Inc"),
+        ("BTDR", "Bitdeer", "Bitdeer Technologies Group"),
     ],
-    "Data centers & networks": [
-        ("APLD", "Applied Digital", "Applied Digital Corporation"),
-        ("CORZ", "Core Scientific", "Core Scientific Inc"),
-        ("CIFR", "Cipher Digital", "Cipher Digital Inc"),
-        ("WULF", "TeraWulf", "TeraWulf Inc"),
-        ("DLR", "Digital Realty Trust", "Digital Realty Trust Inc"),
-        ("DLR-LP", "Digital Realty Trust LP", "Digital Realty Trust LP"),
-        ("EQIX", "Equinix", "Equinix Inc"),
-        ("IRM", "Iron Mountain", "Iron Mountain Incorporated|Iron Mountain Inc"),
-        ("AMT", "American Tower", "American Tower Corporation|American Tower Corp"),
-        ("LUMN", "Lumen Technologies", "Lumen Technologies Inc"),
-        ("VZ", "Verizon", "Verizon Communications Inc|Verizon Comms Inc"),
-        ("T", "AT&T", "AT&T Inc"),
-        ("TMUS", "T-Mobile USA", "T-Mobile USA Inc"),
-        ("NOK", "Nokia", "Nokia Oyj"),
-        ("ERIC", "Ericsson", "Telefonaktiebolaget LM Ericsson"),
-        ("DTE", "Deutsche Telekom", "Deutsche Telekom AG"),
-        ("VOD", "Vodafone", "Vodafone Group Public Limited Company|Vodafone Group PLC|Vodafone GP PLC"),
-        ("TEF", "Telefónica", "Telefonica SA|Telefónica SA"),
-        ("NTT", "Nippon Telegraph and Telephone", "Nippon Telegraph and Telephone Corporation"),
-        ("SIE", "Siemens", "Siemens AG|Siemens Aktiengesellschaft"),
-        ("SU-PAR", "Schneider Electric", "Schneider Electric SE"),
-        ("JCI", "Johnson Controls", "Johnson Controls International Public Limited Company|Johnson Controls International PLC"),
-        ("VRT", "Vertiv", "Vertiv Holdings Co"),
+    "Financing": [
+        ("9984", "SoftBank Group", "SoftBank Group Corp|SoftBank Group Corporation"),
     ],
-    "Power": [
-        ("CEG", "Constellation Energy Generation LLC", "Constellation Energy Generation LLC"),
-        ("VST", "Vistra Operations", "Vistra Operations Company LLC|Vistra Operations Co LLC"),
-        ("TLN", "Talen Energy Supply LLC", "Talen Energy Supply LLC"),
-        ("NRG", "NRG Energy", "NRG Energy Inc"),
-        ("NEE", "NextEra Energy Capital Holdings", "NextEra Energy Capital Holdings Inc|NextEra Energy Cap Hldgs Inc"),
-        ("D", "Dominion Energy", "Dominion Energy Inc"),
-        ("AEP", "American Electric Power", "American Electric Power Company Inc|American Electric Power Co Inc"),
-        ("AES", "AES", "The AES Corporation|AES Corporation"),
-        ("DUK", "Duke Energy", "Duke Energy Corporation|Duke Energy Corp"),
-        ("DUK-NC", "Duke Energy Carolinas LLC", "Duke Energy Carolinas LLC"),
-        ("EXC", "Exelon", "Exelon Corporation|Exelon Corp"),
-        ("SO", "Southern Company", "The Southern Company|Southern Company"),
-        ("FE", "FirstEnergy", "FirstEnergy Corp"),
-        ("SRE", "Sempra", "Sempra"),
-        ("NG", "National Grid", "National Grid PLC"),
-        ("IBE", "Iberdrola", "Iberdrola SA|Iberdrola Sociedad Anonima"),
-        ("EOAN", "E.ON", "E.ON SE"),
-    ],
-    "Credit providers": [
-        ("BCRED", "Blackstone Private Credit Fund", "Blackstone Private Credit Fund"),
-        ("ARCC", "Ares Capital", "Ares Capital Corporation|Ares Capital Corp"),
-        ("ADS", "Apollo Debt Solutions BDC", "Apollo Debt Solutions BDC"),
-        ("OBDC", "Blue Owl Capital Corp.", "Blue Owl Capital Corporation|Blue Owl Capital Corp"),
-        ("OCIC", "Blue Owl Credit Income Corp.", "Blue Owl Credit Income Corp|Blue Owl Credit Income Corporation"),
-    ]
 }
 
 
@@ -137,9 +61,7 @@ def norm(s):
     return re.sub("[^A-Z0-9]", "", s.upper())
 
 
-EUR = {"STM","IFX","ASML","ERIC","NOK","DTE","VOD","TEF","SIE","SU-PAR","NG","IBE","EOAN"}
-JPY = {"9984","NEC","6501","6758","NTT"}
-ISSUERS = {k: {"id": k, "name": n, "group": g, "ccy": "JPY" if k in JPY else "EUR" if k in EUR else "USD",
+ISSUERS = {k: {"id": k, "name": n, "group": g, "ccy": "JPY" if k == "9984" else "USD",
                "reference": a.split("|")[0]} for g, entries in GROUPS.items() for k, n, a in entries}
 ALIASES = {norm(alias): k for entries in GROUPS.values() for k, _, names in entries for alias in names.split("|")}
 
@@ -151,7 +73,7 @@ def current_view(snapshot, asof):
     for key in ISSUERS:
         points = snapshot["series"].get(key, [])
         recent = [p for p in points if cutoff <= p["d"] <= asof.isoformat()]
-        if not recent:
+        if not any(p.get("reported") is not None or p.get("pay") is not None for p in recent):
             continue
         allowed = {"d", "trades"}
         for field in ("reported", "pay", "receive"):
@@ -160,6 +82,8 @@ def current_view(snapshot, asof):
         series[key] = [{k: v for k, v in p.items() if k in allowed}
                        for p in points if p["d"] <= asof.isoformat()]
     return {**snapshot, "series": series, "issuers": [ISSUERS[k] for k in series],
+            "coverage": {g: [i["id"] for i in ISSUERS.values() if i["group"] == g]
+                         for g in GROUPS}, "roster": ISSUERS,
             "asof": asof.isoformat(), "maxAge": MAX_AGE}
 
 

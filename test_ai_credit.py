@@ -50,6 +50,19 @@ class TestCDS(unittest.TestCase):
             self.assertEqual(c.current_view({"series":data}, date(2026,12,14))["issuers"][0]["id"], key)
         self.assertIsNone(c.identity(trade(**{"Underlying Asset Name":"Lambda Compute II LLC"})))
 
+    def test_focused_monitor(self):
+        recent = [{"d":"2026-12-12", "trades":3}]
+        priced = [{**recent[0], "reported":70, "reportedN":1}]
+        snap = {"series":{"NVDA":priced, "MSFT":priced, "IBM":recent}}
+        view = c.current_view(snap, date(2026,12,14))
+        self.assertEqual(list(view["series"]), ["MSFT"])
+        self.assertIn("SHAZ", view["coverage"]["Neocloud"])
+        self.assertNotIn("NVDA", view["roster"])
+        for k in ("AMZN","MSFT","GOOGL","META","ORCL","AAPL","BABA","0700","BIDU","BYTEDANCE"):
+            self.assertIn(k, view["coverage"]["Hyperscalers"])
+        self.assertEqual(c.identity(trade(**{"Underlying Asset Name":"Sharon AI Holdings, Inc."})), "SHAZ")
+        self.assertEqual(c.identity(trade(**{"Underlying Asset Name":"Amazon Web Services, Inc."})), "AWS")
+
     def test_aliases(self):
         self.assertEqual(c.identity(trade(**{"Underlying Asset Name": "Coreweave;Inc."})), "CRWV")
         self.assertIsNone(c.identity(trade(**{"Underlying Asset Name": "Coreweave Financing DDTL V"})))
