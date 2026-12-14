@@ -87,15 +87,24 @@ try {
       if(route==='ai-credit.html'){
         const {series,asof,issuers}=JSON.parse(await p.locator('#cds-data').textContent());
         const active=(id,f)=>series[id]?.some(row=>row[f]!=null && Date.parse(asof)-Date.parse(row.d)<=7*86400000);
-        assert(!series.TSLA && !series.NVDA && !series.SPACEX);
+        assert(!series.TSLA && !series.NVDA);
         assert.equal(await p.locator('#cds-screen,#cds table').count(),0);
         await p.locator('#cds-coverage summary').click();
         assert.match(await p.locator('#cds-roster').innerText(),/Sharon AI \(SHAZ\)/);
+        assert.match(await p.locator('#cds-roster').innerText(),/SpaceX/);
         await p.locator('#cds-coverage summary').click();
         const buttons=p.locator('#cds-core button, #cds-switch button');
         assert.deepEqual((await buttons.evaluateAll(b=>b.map(k=>k.dataset.key))).sort(),issuers.map(i=>i.id).sort());
         for(const {id} of issuers) assert(active(id,'reported')||active(id,'pay'));
         const extra=p.locator('#cds-switch button');
+        if(series.SPCX){
+          await p.locator('#cds-switch [data-key="SPCX"]').click();
+          assert.match(await p.locator('#cds-issuer').innerText(),/SpaceX[\s\S]*SPCX · USD/);
+          assert.equal(await p.locator('#cds-tabs [aria-pressed=true]').getAttribute('data-mode'),active('SPCX','reported')?'reported':'pay');
+          await p.locator('#cds-detail summary').click();
+          assert(await p.locator('#cds-spcx-scope').isVisible());
+          await p.locator('#cds-detail summary').click();
+        }
         if(await extra.count()){
           await extra.first().click();
           assert.equal(await extra.first().getAttribute('aria-pressed'),'true');

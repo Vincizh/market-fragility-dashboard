@@ -63,6 +63,17 @@ class TestCDS(unittest.TestCase):
         self.assertEqual(c.identity(trade(**{"Underlying Asset Name":"Sharon AI Holdings, Inc."})), "SHAZ")
         self.assertEqual(c.identity(trade(**{"Underlying Asset Name":"Amazon Web Services, Inc."})), "AWS")
 
+    def test_spacex_corporate_scope(self):
+        row = trade(**{"Underlying Asset Name":"SPACE EXPLORATION TECHNOLOGIES CORP."})
+        self.assertEqual(c.identity(row), "SPCX")
+        self.assertEqual(c.identity(trade(**{"Underlying Asset Name":"",
+            "UPI Underlier Name":"Space Exploration Technologies Corporation"})), "SPCX")
+        for other in ("SpaceX Project Finance LLC", "Starlink Services LLC", "X.AI Corp."):
+            self.assertIsNone(c.identity(trade(**{"Underlying Asset Name":other})))
+        data = {"series": c.aggregate([row], date(2026,1,1), date(2026,12,13))}
+        self.assertIn("SPCX", c.current_view(data, date(2026,12,16))["series"])
+        self.assertNotIn("SPCX", c.current_view(data, date(2026,12,17))["series"])
+
     def test_aliases(self):
         self.assertEqual(c.identity(trade(**{"Underlying Asset Name": "Coreweave;Inc."})), "CRWV")
         self.assertIsNone(c.identity(trade(**{"Underlying Asset Name": "Coreweave Financing DDTL V"})))

@@ -145,6 +145,7 @@
       mode==='trades'?'Eligible trades, including unpriced prints. 成交笔数不代表信用利差。':
       'Daily median, not a closing quote. 日中位数，不是收盘报价。');
     const summary=all[selected];
+    $('spcx-scope').hidden=selected!=='SPCX';
     $('audit').textContent=i.reference+' · '+summary.trades.pts.reduce((n,p)=>n+p.trades,0)+' screened prints'+
       ['reported','pay','receive'].filter(f=>summary[f].last).map(f=>' · '+summary[f].pts.length+' '+labels[f]+' days').join('')+'.';
     draw();
@@ -166,7 +167,7 @@
     $('notice').hidden=!!primary;
     if(!primary)$('notice').textContent='No qualifying 5Y CDS spreads · 暂无近期合格利差';
     if(location.hash==='#cds-method'){if($('detail').hidden||!$('issuer').children.length)choose(primary,false);$('method').open=true;$('method').scrollIntoView();return;}
-    const key=location.hash==='#cds-SHA'?'SHAZ':location.hash.slice(5);
+    const key=location.hash==='#cds-SHA'?'SHAZ':location.hash==='#cds-SPACEX'?'SPCX':location.hash.slice(5);
     if(location.hash.startsWith('#cds-')&&Object.hasOwn(names,key))choose(key);
     else {
       if(location.hash.startsWith('#cds-') && !document.getElementById(location.hash.slice(1))){

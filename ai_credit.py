@@ -16,7 +16,7 @@ import requests
 
 BASE = "https://kgc0418-tdw-data-0.s3.amazonaws.com/sec/eod"
 OUTPUT = Path("data/ai-credit.json")
-VERSION = 4
+VERSION = 5
 MAX_AGE = 7
 
 # Exact legal reference names, not a fuzzy ticker search. Related issuers
@@ -53,6 +53,9 @@ GROUPS = {
     ],
     "Financing": [
         ("9984", "SoftBank Group", "SoftBank Group Corp|SoftBank Group Corporation"),
+    ],
+    "AI infrastructure": [
+        ("SPCX", "SpaceX", "Space Exploration Technologies Corp.|Space Exploration Technologies Corporation"),
     ],
 }
 
