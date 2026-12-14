@@ -1,13 +1,15 @@
 # Market Fragility Dashboard
 
-A public-data dashboard for **market fragility, not market direction**. The page is organised as a four-layer risk stack, read top to bottom:
+A public-data dashboard for **market fragility, not market direction**. V5 is a 13-page site. The overview puts the daily Funding Stress Index next to the five-stage chain. Open Key takeaway for trigger details and the change log. Eight cards compare readings over one week, one month or three months.
+
+Use Ctrl+K (Cmd+K on Mac) to open a chart or page directly. Star an indicator to save it in Watchlist on this browser. The sidebar collapses on desktop and opens as a drawer on mobile. Each research page has its own URL, and old section bookmarks redirect to the relevant page. The research is organised around four questions:
 
 1. **Backdrop** — the weekly Liquidity Pressure Index (LPI) and its conditional tail table. The LPI describes how thin the cushion is; it is not the headline signal.
 2. **Conditions** — funding and plumbing (SOFR, repo, reserves, TGA, standing facilities), the Fed balance sheet and reserve-management purchases, credit spreads, and rates and term premium.
 3. **Crowding** — S&P 500 concentration, AI leadership, CFTC positioning and the basis-trade proxy.
 4. **Amplifiers and triggers** — market tape and dealer gamma. The de-leveraging conditions (VIX curve, crypto funding, CTA short covering, correlation) sit in a separate Recovery signals section, because they describe when a sell-off is ending rather than how fragile the market is.
 
-The overview shows a five-stage fragility chain, a daily Funding Stress Index, a stage-change log, the what-changed panel and the key takeaway above the layers. A data-health chip in the header links to a table of every source with its last observation date and status.
+Stress Calendar, Methodology and Data Health have separate pages. The source counter at the bottom of the sidebar links to data status and observation dates.
 
 **Live dashboard:** <https://vincizh.github.io/market-fragility-dashboard/>
 
@@ -135,18 +137,24 @@ DIX is **not an automated signal or score** in this repository. FINRA ATS or Reg
 ## Running locally
 
 ```bash
-pip install yfinance requests pandas numpy openpyxl
-python -m unittest test_fast_metrics test_fred_monitor test_dash_state test_stress_calendar test_index_gex
-python generate_dashboard.py          # writes index.html
-npm install --no-save playwright@1.55.0 && npx playwright install chromium
+pip install yfinance requests pandas numpy openpyxl beautifulsoup4
+python -m unittest test_fast_metrics test_fred_monitor test_dash_state test_stress_calendar test_index_gex test_fragility_chain test_refresh_guard
+npm install --no-save playwright@1.55.0 lucide-static@0.468.0 @fontsource-variable/inter@5.2.5 plotly.js-dist-min@2.27.0
+npx playwright install chromium
+# Use a disposable checkout. The generator also updates data files.
+MFD_FORCE_FRED_CACHE=1 MFD_OUTPUT=index-degraded.html python generate_dashboard.py
+python generate_dashboard.py          # intermediate report, not the site
 node test_dashboard_browser.mjs index.html
 node test_dashboard_degraded.mjs index.html
-# FRED outage scenario (page built only from the archived CSVs)
-MFD_FORCE_FRED_CACHE=1 MFD_OUTPUT=index-degraded.html python generate_dashboard.py
 node test_dashboard_fred_cache.mjs index-degraded.html
+python build_site.py index.html ../dashboard-preview
+node test_site.mjs ../dashboard-preview
+python -m http.server 8000 --directory ../dashboard-preview
 ```
 
-GitHub Actions is scheduled three times an hour (minutes 7, 27 and 47) because GitHub drops many scheduled runs under load; in late October 2026 only about 6 of 24 hourly runs fired per day. `refresh_guard.py` skips a scheduled run when the page was generated less than 25 minutes ago, so in practice the page refreshes about twice an hour. Each run executes the unit tests, the FRED-cache scenario, the main generation and the browser checks, then commits `index.html`, the daily SPY concentration snapshots, the FRED archive, `data/health.json` and `data/chain-state.json`. `index-degraded.html` is never committed. Do not commit a locally generated `index.html`: it carries the embedded GEX and dashboard-state history that the hosted page accumulates.
+GitHub Actions is scheduled three times an hour (minutes 7, 27 and 47). `refresh_guard.py` skips scheduled runs when the last refresh was less than 25 minutes ago. Each run tests the data pipeline and the intermediate report, then builds the pages in a fresh directory. The final gate checks desktop and mobile navigation, charts, search and watchlist interactions. Only CI should commit the generated pages, shared `ui/` assets, daily SPY snapshots, FRED archive, health record and chain state. Never commit the degraded report or locally generated history.
+
+`build_site.py` takes the intermediate report, not a published V5 homepage. It bundles the chart library, icons and font locally and preserves the embedded GEX and dashboard-state history on the new homepage for the next refresh. Edit `web/` for shared UI changes. To preview the latest published snapshot without regenerating data, serve the checked-out repository on localhost.
 
 Retries work at two levels. Each HTTP request is retried up to four times with 2, 4 and 8 second waits (client errors other than 408 and 429 are not retried). After a run, `refresh_guard.py retry` lists sources that were current before the run and are now failed or served from cache; if the list is not empty, or the job itself failed, the workflow dispatches itself again after 5, 15 and then 30 minutes, at most three times. A retry run only follows the sources it was asked about, and a source that has been down for days does not start new retries every hour. Sources that are late at the publisher (status stale, for example a weekly series that has not been posted) are not retried, because a new request cannot make them newer.
 

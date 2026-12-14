@@ -1,0 +1,27 @@
+<div class="guide">
+  <section class="box">
+    <h2>Reading the dashboard · 如何看总览</h2>
+    <p>The chain measures vulnerability to a shock, not market direction. Select Key takeaway on the overview to inspect each trigger and the change log.</p>
+    <p>总览显示市场承受冲击的能力，不预测涨跌。点击 Key takeaway 查看每个阶段的依据、下一项触发条件和历史变动。</p>
+    <h3>Fragility chain · 压力传导</h3>
+    <p>Backdrop → Repo strain → Reserve scarcity → Transmission → Amplification. Stages can trigger independently. Normally two signals confirm a stage; reserve scarcity also has hard triggers. Missing data is not a positive signal.</p>
+    <p>阶段无需按顺序发生。回购压力确认对应 Watch；准备金、传导和放大三个阶段有一个确认即 Elevated，至少两个确认即 Stress。背景确认可上调一级，最多上调至 Elevated。</p>
+  </section>
+  <section class="box">
+    <h2><a href="funding.html#chart-fsi">Funding Stress Index · 资金压力</a></h2>
+    <p>FSI compares repo, unsecured overnight borrowing and the most expensive repo trades with their own histories. It averages at least two available percentile ranks. Watch starts at 60, Elevated at 80 and Stress at 95.</p>
+    <p>SOFR 相对 IORB 上升，说明国债抵押融资变贵。再对照 EFFR 相对 IORB 的变化，判断压力是否也出现在银行间市场。FSI 是资金价格的参考指标，不直接决定传导链等级。</p>
+    <h3><a href="liquidity.html">Liquidity Pressure Index · 流动性背景</a></h3>
+    <p>The weekly LPI combines short rates, Treasury issuance over 13 weeks, net liquidity and VIX. It describes the backdrop, not the timing of a sell-off.</p>
+    <p>利率、国债供给和波动率上升，或净流动性下降，都会推高 LPI。高分表示市场吸收冲击的空间变小，不代表已经出现融资危机。</p>
+  </section>
+  <section class="box">
+    <h2>Positioning &amp; amplification · 仓位与放大机制</h2>
+    <p>COT reports show weekly futures positioning by trader type. Compare net positions with their own history. Dealer gamma is an estimate of hedging pressure, not observed trading.</p>
+    <p>拥挤度反映持仓是否集中。负 Gamma 意味着对冲可能放大波动。修复信号用来判断被动卖出压力是否减轻，不计入传导链等级。</p>
+    <h3>Dates &amp; units · 日期与单位</h3>
+    <p>1 bp = 0.01 percentage point. Overview changes compare the latest observation with the last available reading on or before the comparison date. Charts use actual observation dates. No observations are added to fill gaps.</p>
+    <p>刷新时间不等于观测日期。SOFR 通常在下一工作日公布，COT 通常周五公布周二的持仓。点击卡片的 About this indicator 查看口径，数据状态见 Data health。</p>
+    <p><a href="health.html">Data health</a> · <a href="https://github.com/Vincizh/market-fragility-dashboard/blob/main/METHODOLOGY.md">Full methodology</a></p>
+  </section>
+</div>

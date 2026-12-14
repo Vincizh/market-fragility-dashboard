@@ -76,7 +76,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install yfinance requests pandas numpy openpyxl
+          pip install yfinance requests pandas numpy openpyxl beautifulsoup4
 
       - name: Unit tests
         run: |
@@ -98,17 +98,24 @@ jobs:
       # asserts the other two panels survive.
       - name: Browser regression check
         run: |
-          npm install --no-save playwright@1.55.0
+          npm install --no-save playwright@1.55.0 lucide-static@0.468.0 @fontsource-variable/inter@5.2.5 plotly.js-dist-min@2.27.0
           npx playwright install --with-deps chromium
           node test_dashboard_browser.mjs index.html
           node test_dashboard_degraded.mjs index.html
           node test_dashboard_fred_cache.mjs index-degraded.html
 
-      - name: Commit and push updated index.html
+      - name: Build and check the multi-page dashboard
+        run: |
+          python build_site.py index.html "$RUNNER_TEMP/site"
+          node test_site.mjs "$RUNNER_TEMP/site"
+          cp -R "$RUNNER_TEMP/site/"{*.html,ui} .
+
+      - name: Commit and push dashboard pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html data/spy-concentration-history.json data/fred-cache data/health.json data/chain-state.json
+          git add index.html watchlist.html funding.html liquidity.html credit.html rates.html positioning.html breadth.html volatility.html recovery.html calendar.html methods.html health.html ui/
+          git add data/spy-concentration-history.json data/fred-cache data/health.json data/chain-state.json
           git diff --staged --quiet || git commit -m "chore: auto-update dashboard $(date -u '+%Y-%m-%d %H:%M UTC')"
           git pull --rebase -X theirs origin main
           git push
