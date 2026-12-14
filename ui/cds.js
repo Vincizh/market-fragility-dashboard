@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById('cds-'+id);
-  const {series,issuers,through,start,asof,missing,maxAge,roster,gaps} = JSON.parse($('data').textContent);
+  const {series,issuers,through,start,asof,missing,maxAge,roster,gaps,curveThrough,retainedBefore} = JSON.parse($('data').textContent);
   const star = JSON.parse(document.getElementById('desk-data').textContent).icons.star;
   const labels = {reported:'Reported', pay:'Buyer pays', receive:'Buyer receives', trades:'Trades'};
   const core = ['ORCL','CRWV','9984'], day = 86400000;
@@ -14,7 +14,7 @@
   const signed = (v,f)=>v==null?'N/A':(v>0?'+':'')+fmt(v,f);
   const escape = x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const seriesFor = (k,f)=> {
-    const pts=usable(k,f), last=pts.at(-1), value=last?.[f];
+    const pts=usable(k,f).filter(p=>span(through,p.d)<365), last=pts.at(-1), value=last?.[f];
     function change(n) {
       if(!last) return null;
       const d=new Date(last.d);
@@ -32,12 +32,23 @@
     const {reported:r,pay:p}=all[k];
     return r.last?'reported':p.last?'pay':'trades';
   };
-  const health=span(asof,through)>1?'Stale archive':missing.length?'Partial archive':'DTCC SEC';
+  const totalDays=span(through,start)+1, files=(totalDays-missing.length)+'/'+totalDays+' daily files';
+  const health=span(asof,through)>1?'Stale archive':missing.some(d=>span(through,d)<365)?'Partial year':'DTCC SEC';
   const featured=core.filter(k=>names[k]);
   const primary=featured[0]||issuers[0]?.id;
   $('through').textContent=health+' · 5Y CDS · '+through+' UTC · ≤ '+maxAge+'d';
-  $('quality').textContent=start+' to '+through+' · '+(365-missing.length)+'/365 daily files · '+count('reported')+' with a reported spread · '+(issuers.length-count('reported'))+' model only. '+(missing.length?'Missing: '+missing.join(', '):'');
-  let selected=primary, mode='reported', months=12;
+  $('quality').textContent=start+' to '+through+' · '+files+' · '+count('reported')+' with a reported spread · '+(issuers.length-count('reported'))+' model only. '+(missing.length?'Missing: '+missing.join(', '):'');
+  $('curves').textContent='Last curve · 最近曲线日期：USD '+curveThrough.USD+' · JPY '+curveThrough.JPY;
+  if(retainedBefore)$('quality').textContent+=' · Prior aggregates retained before '+retainedBefore+' · 此日期前沿用已核验的历史汇总。';
+  const query=new URLSearchParams(location.search);
+  let selected=primary, mode='reported', months=new Map([['max',0],['3y',36],['6m',6],['3m',3],['1m',1]]).get(query.get('range'))??12;
+  let freq=['weekly','quarterly'].includes(query.get('freq'))?query.get('freq'):'daily';
+  let initialMode=query.get('view');
+  function controls(){
+    for(const b of document.querySelectorAll('#cds [data-months]'))b.setAttribute('aria-pressed',Number(b.dataset.months)===months);
+    for(const b of document.querySelectorAll('#cds [data-freq]'))b.setAttribute('aria-pressed',b.dataset.freq===freq);
+  }
+  controls();
   $('detail').hidden=!primary;
   const gapGroups={
     excluded:['Contract mismatch · 合约不符','Name matched, but no contract qualified. 匹配到参考实体，但合约未通过筛选。'],
@@ -57,6 +68,7 @@
     no_upfront:'No usable upfront amount · 未披露可用的期初付款金额',
     notional:'No usable notional · 缺少可用的名义本金',
     coupon:'Missing or unsupported coupon · 票息缺失或不是 100 或 500 bp',
+    curve:'No same-day proxy curve · 缺少成交当日的代理贴现曲线',
     model:'No valid estimate · 付款条件不符或模型无法得出有效估算'
   };
   function gapName(key){
@@ -73,7 +85,7 @@
   function renderGaps(){
     const entries=Object.entries(gaps);
     $('jump').textContent='Coverage gaps · 未纳入主图 ('+entries.length+') ↘';
-    $('window').textContent=start+' 至 '+through+' UTC · '+(365-missing.length)+'/365 files';
+    $('window').textContent=start+' 至 '+through+' UTC · '+files;
     $('gap-summary').textContent=issuers.length+' on chart · '+entries.length+' without a current spread · 每日筛选 '+Object.keys(roster).length+
       ' 个标的。有效利差或估算值距发布日不超过 '+maxAge+' 天，就会自动进入主图。'+
       (missing.length?'Partial archive · 缺少 '+missing.length+' 天记录。':'')+
@@ -97,7 +109,7 @@
     if(!a.length)return '';
     const vals=a.map(p=>p[f]),lo=Math.min(...vals),hi=Math.max(...vals);
     return '<svg viewBox="0 0 130 44" preserveAspectRatio="none" aria-hidden="true">'+a.map(p=>
-      '<circle cx="'+(3+124*span(p.d,start)/364)+'" cy="'+(40-36*(hi===lo?.5:(p[f]-lo)/(hi-lo)))+'" r="1.6" fill="'+color[f]+'"/>').join('')+'</svg>';
+      '<circle cx="'+(127-124*span(through,p.d)/364)+'" cy="'+(40-36*(hi===lo?.5:(p[f]-lo)/(hi-lo)))+'" r="1.6" fill="'+color[f]+'"/>').join('')+'</svg>';
   };
   function cards(){
     $('core').innerHTML=featured.map(k=>{
@@ -123,12 +135,48 @@
       (mode==='reported'?money(a.value):'Buyer pays: '+money(a.value)+(a.last.receive!=null?' · Buyer receives: '+money(a.last.receive):''));
     $('context').innerHTML='<span>'+baseline+'</span><span>'+cost+'</span>';
   }
+  function period(d){
+    const dt=new Date(d);
+    if(freq==='weekly')return Math.floor((dt.getTime()/day+3)/7);
+    if(freq==='quarterly')return dt.getUTCFullYear()*4+Math.floor(dt.getUTCMonth()/3);
+    return dt.getTime()/day;
+  }
+  function sample(rows,fields){
+    if(freq==='daily')return rows;
+    // Each scenario keeps its own observation date, even within one bucket.
+    const buckets=new Map();
+    for(const row of rows){
+      const key=period(row.d), bucket=buckets.get(key)||{};
+      for(const f of fields)if(row[f]!=null){
+        bucket[f]={d:row.d,value:f==='trades'?(bucket[f]?.value||0)+row[f]:row[f],n:row[f+'N']};
+      }
+      buckets.set(key,bucket);
+    }
+    const points=new Map();
+    for(const bucket of buckets.values())for(const [f,item] of Object.entries(bucket)){
+      const p=points.get(item.d)||{d:item.d};
+      p[f]=item.value;p[f+'N']=item.n;points.set(item.d,p);
+    }
+    return [...points.values()].sort((a,b)=>a.d.localeCompare(b.d));
+  }
   function draw(){
     const box=$('plot'), w=box.clientWidth, h=224, left=46, right=w-14;
     if(w<100)return;
-    const end=Date.parse(through), from=months===12?Date.parse(start):end-Math.round(365*months/12)*day;
-    const fields=mode==='pay'?['pay','receive']:[mode];
-    const pts=(series[selected]||[]).filter(p=>Date.parse(p.d)>=from && fields.some(f=>p[f]!=null));
+    const end=Date.parse(through), oldest=Date.parse(start);
+    const from=months===0?oldest:Math.max(oldest,end-(Math.round(365*months/12)-1)*day);
+    const fields=mode==='pay'&&all[selected]?.receive.last?['pay','receive']:[mode];
+    const rows=(series[selected]||[]).filter(p=>Date.parse(p.d)>=from && fields.some(f=>p[f]!=null));
+    const pts=sample(rows,fields);
+    const gapsHere=missing.filter(d=>Date.parse(d)>=from).length;
+    const partial=freq==='quarterly'&&!/-(03-31|06-30|09-30|12-31)$/.test(through)||
+      freq==='weekly'&&new Date(end).getUTCDay()!==0;
+    const aggregates=mode==='trades'?'Sum of available trades · 期内成交合计':'Last valid spread · 期内最后有效利差';
+    $('span').textContent=new Date(from).toISOString().slice(0,10)+' 至 '+through+' · '+new Set(pts.map(p=>period(p.d))).size+' '+({daily:'days',weekly:'weeks',quarterly:'quarters'})[freq];
+    $('sampling').textContent=(freq==='daily'?(mode==='trades'?'Daily counts · 每日成交笔数':'Daily median · 日中位数'):aggregates+' · Daily stats below · 下方统计按日计算')+
+      (partial?' · Current period incomplete 本期未结束':'')+(gapsHere?' · '+gapsHere+' missing files 缺档':'')+
+      (mode==='pay'?' · Assumed direction 假设付款方向，非报价':'')+
+      (months===36 && totalDays<1095?' · Less than 3Y available 历史不足三年':'');
+    box.dataset.frequency=freq;
     if(!pts.length){
       box.innerHTML='<div class="cds-empty">No observations for this period · 该区间无合格记录</div>';
       box.onpointerdown=box.onpointermove=box.onkeydown=null;return;
@@ -146,13 +194,20 @@
     const ticks=w<490?3:7;
     for(let j=0;j<ticks;j++){
       const f=j/(ticks-1), d=new Date(from+f*(end-from));
-      const label=d.toLocaleDateString('en-US',months<=3?{month:'short',day:'numeric',timeZone:'UTC'}:{month:'short',year:'2-digit',timeZone:'UTC'});
+      const label=d.toLocaleDateString('en-US',months>0&&months<=3?{month:'short',day:'numeric',timeZone:'UTC'}:{month:'short',year:'2-digit',timeZone:'UTC'});
       g+='<text x="'+(left+f*(right-left))+'" y="248" text-anchor="'+(j===0?'start':j===ticks-1?'end':'middle')+'">'+label+'</text>';
+    }
+    if(freq!=='daily'&&mode!=='trades')for(const f of fields){
+      let prev;
+      for(const p of pts)if(p[f]!=null){
+        if(prev&&period(p.d)===period(prev.d)+1)g+='<path d="M'+x(prev.d)+' '+y(prev[f])+'L'+x(p.d)+' '+y(p[f])+'" fill="none" stroke="'+color[f]+'" stroke-width="1.7" opacity=".8"/>';
+        prev=p;
+      }
     }
     for(const p of pts)for(const f of fields){
       if(p[f]==null)continue;
-      if(f==='trades')g+='<path d="M'+x(p.d)+' '+h+'V'+y(p[f])+'" stroke="'+color[f]+'" stroke-width="'+Math.max(1,Math.min(8,(w-60)*day/(end-from)*.8))+'"/>';
-      else g+='<circle cx="'+x(p.d)+'" cy="'+y(p[f])+'" r="'+(p[f+'N']>=3?3.4:2.5)+'" fill="'+color[f]+'" opacity="'+(p[f+'N']>=3?1:.77)+'"/>';
+      if(f==='trades')g+='<path data-date="'+p.d+'" data-field="trades" data-value="'+p[f]+'" d="M'+x(p.d)+' '+h+'V'+y(p[f])+'" stroke="'+color[f]+'" stroke-width="'+Math.max(1,Math.min(18,(w-60)*day/(end-from)*(freq==='daily'?.8:freq==='weekly'?5:55)))+'"/>';
+      else g+='<circle data-date="'+p.d+'" data-field="'+f+'" data-value="'+p[f]+'" cx="'+x(p.d)+'" cy="'+y(p[f])+'" r="'+(freq==='quarterly'?4:p[f+'N']>=3?3.4:2.5)+'" fill="'+color[f]+'" opacity="'+(p[f+'N']>=3?1:.77)+'"/>';
     }
     box.innerHTML='<svg viewBox="0 0 '+w+' 256" width="100%" height="256">'+g+'</svg><div class="cds-cursor" hidden><span></span></div>';
     const cursor=box.lastElementChild;
@@ -160,7 +215,8 @@
     function show(j){
       index=Math.max(0,Math.min(pts.length-1,j));const p=pts[index], px=x(p.d);
       cursor.hidden=false;cursor.style.left=px+'px';cursor.classList.toggle('back',px>w/2);
-      cursor.firstChild.textContent=p.d+'\n'+fields.map(f=>labels[f]+': '+(p[f]==null?'N/A':fmt(p[f],f)+unit(f)+(f==='trades'?'':' · n='+p[f+'N']))).join('\n');
+      const tag=freq==='quarterly'?' · Q'+(period(p.d)%4+1):'';
+      cursor.firstChild.textContent=p.d+tag+'\n'+fields.filter(f=>p[f]!=null).map(f=>labels[f]+': '+fmt(p[f],f)+unit(f)+(f==='trades'?'':' · n='+p[f+'N'])).join('\n');
     }
     box.onpointermove=e=>{
       const px=e.clientX-box.getBoundingClientRect().left;
@@ -181,24 +237,25 @@
       b.hidden=!all[selected][b.dataset.mode].last;
       b.setAttribute('aria-pressed',b.dataset.mode===mode);
     });
-    $('legend').innerHTML=(model?['pay','receive']:[mode]).map(f=>'<span style="color:'+color[f]+'">● '+labels[f]+(f==='trades'?'':' · bp')+'</span>').join('');
+    $('legend').innerHTML=(model&&all[selected].receive.last?['pay','receive']:[mode]).map(f=>'<span style="color:'+color[f]+'">● '+labels[f]+(f==='trades'?'':' · bp')+'</span>').join('');
     const stats=[[model?'Model: buyer pays':mode==='trades'?'Latest trades':'Reported 5Y',last?fmt(a.value,mode)+unit(mode):'N/A'],
       ['5D change',signed(a.d5,mode)+(a.d5==null?'':unit(mode))],['20D change',signed(a.d20,mode)+(a.d20==null?'':unit(mode))],
       ['1Y percentile',a.pct==null?'N/A':a.pct+'%'],['Prints on date',a.n??'N/A'],['Days in 1Y',a.pts.length]];
     $('metrics').innerHTML=stats.map(([label,v])=>'<div><small>'+label+'</small><b>'+v+'</b></div>').join('');
     $('note').textContent=last.d+' · '+(a.n<3?'Limited sample · 当日仅 '+a.n+' 笔，单日变化仅供参考。 ':'')+(model?
-      'Model only. Buyer receives on the same day: '+(last?.receive!=null?fmt(last.receive)+' bp':'N/A')+'. 付款方向未知，两种估算均非报价。':
+      'ISDA engine · '+(i.ccy==='USD'?'Treasury':'JGB')+' proxy. Buyer receives on the same day: '+(last?.receive!=null?fmt(last.receive)+' bp':'N/A')+'. 代理曲线估算，付款方向未知，非报价。':
       mode==='trades'?'Eligible trades, including unpriced prints. 成交笔数不代表信用利差。':
       'Daily median, not a closing quote. 日中位数，不是收盘报价。');
     const summary=all[selected];
     $('spcx-scope').hidden=selected!=='SPCX';
-    $('audit').textContent=i.reference+' · '+summary.trades.pts.reduce((n,p)=>n+p.trades,0)+' screened prints'+
+    $('audit').textContent=i.reference+' · 1Y · '+summary.trades.pts.reduce((n,p)=>n+p.trades,0)+' screened prints'+
       ['reported','pay','receive'].filter(f=>summary[f].last).map(f=>' · '+summary[f].pts.length+' '+labels[f]+' days').join('')+'.';
     draw();
   }
   function choose(key,scroll=true){
     if(!Object.hasOwn(names,key))return;
-    selected=key; mode=preferred(key);
+    selected=key; mode=['pay','trades','reported'].includes(initialMode)&&all[key][initialMode].last?initialMode:preferred(key);
+    initialMode=null;
     cards();detail();
     $('detail').hidden=false;
     if(scroll)($('switch').hidden?$('detail'):$('switch')).scrollIntoView({block:'start'});
@@ -244,8 +301,9 @@
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.months){
       months=Number(b.dataset.months);
-      document.querySelectorAll('[data-months]').forEach(btn=>btn.setAttribute('aria-pressed',btn===b));draw();
+      controls();draw();
     }
+    if(b.dataset.freq){freq=b.dataset.freq;controls();draw();}
     if(b.dataset.mode){mode=b.dataset.mode;detail();}
   });
   new ResizeObserver(draw).observe($('plot'));
