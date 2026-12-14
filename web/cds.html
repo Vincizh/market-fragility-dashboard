@@ -7,16 +7,20 @@
     <div class="cds-top">
       <div id="cds-issuer"></div>
       <div class="cds-range" aria-label="Chart period">
-        <button data-months="1">1M</button><button data-months="3">3M</button><button data-months="6">6M</button><button data-months="12" aria-pressed="true">1Y</button>
+        <button data-months="1">1M</button><button data-months="3">3M</button><button data-months="6">6M</button><button data-months="12" aria-pressed="true">1Y</button><button data-months="36">3Y</button><button data-months="0">Max</button>
       </div>
     </div>
     <div class="cds-top" id="cds-tools">
       <div class="cds-range" id="cds-tabs">
-        <button data-mode="reported">Reported</button><button data-mode="pay">Upfront model</button><button data-mode="trades">Activity</button>
+        <button data-mode="reported">Reported</button><button data-mode="pay">ISDA model</button><button data-mode="trades">Activity</button>
       </div>
-      <span id="cds-legend"></span>
+      <div class="cds-range" role="group" aria-label="Observation frequency">
+        <button data-freq="daily" aria-pressed="true">Daily</button><button data-freq="weekly">Weekly</button><button data-freq="quarterly">Quarterly</button>
+      </div>
     </div>
-    <div id="cds-plot" role="img" tabindex="0" aria-label="Daily observations. Use left and right arrows to inspect dates."></div>
+    <div class="cds-top" id="cds-chart-meta"><span id="cds-legend"></span><small id="cds-span"></small></div>
+    <div id="cds-plot" role="img" tabindex="0" aria-label="CDS observations. Use left and right arrows to inspect dates."></div>
+    <p id="cds-sampling" role="status"></p>
     <div id="cds-metrics"></div>
     <div id="cds-note"></div>
     <div id="cds-context" aria-live="polite"></div>
@@ -29,7 +33,7 @@
       <p>100 bp = 1% per year. A spread of 200 bp on USD 1 million corresponds to USD 20,000 of annual premium equivalent. A 50 bp increase adds USD 5,000 per year on the same notional.</p>
       <p>年化等值成本 = 名义本金 × 利差基点 ÷ 10,000。标准合约通常采用固定票息加期初付款，所以等值成本不是实际每年支付的现金，也不能直接乘五作为合约总价。</p>
       <h3>Reading the chart · 如何判断压力</h3>
-      <p>Each dot is a daily median, not a closing quote. Compare the same entity, currency and measure over time. A wider spread means more expensive protection. Liquidity, risk premiums and expected recoveries also affect the spread.</p>
+      <p>Daily spreads are medians, not closing quotes. Weekly and quarterly views use the last valid daily spread per series in each period. Points show actual observation dates. A wider spread means more expensive protection. Liquidity, risk premiums and expected recoveries also affect the spread.</p>
       <p>先看最近成交笔数，再看同口径的 30 天中位数和一年百分位。单日只有一两笔时，一笔交易就可能改变读数。99% 分位表示该值高于约 99% 的历史观察值，不是违约概率为 99%。没有成交的日期不补值。</p>
       <p>Reported 只用直接披露值。Upfront model 在付款方向未知时分别估算买方支付和收取两个情景，两者不是上下限。Activity 是合格成交笔数，不能用来判断利差涨跌。</p>
       <p><a href="https://www.stlouisfed.org/publications/regional-economist/april-2012/a-look-at-credit-default-swaps-and-their-impact-on-the-european-debt-crisis" target="_blank" rel="noopener">St. Louis Fed · CDS mechanics ↗</a> · <a href="https://www.iosco.org/library/pubdocs/pdf/IOSCOPD385.pdf" target="_blank" rel="noopener">IOSCO · CDS conventions ↗</a></p>
@@ -45,7 +49,7 @@
   <details class="box" id="cds-method">
     <summary>Methodology &amp; data quality · 数据质量与计算方法</summary>
     <p id="cds-quality"></p>
-    <p>Each view requires an observation no more than seven calendar days old at publication. A trade without a recent reported or modeled spread does not qualify a name. Fresh trades do not refresh old spreads. Active series retain their one-year history.</p>
+    <p>Each view requires an observation no more than seven calendar days old at publication. A trade without a recent reported or modeled spread does not qualify a name. Fresh trades do not refresh old spreads. Max uses the available archive, not the full life of a contract.</p>
     <p>主图只展示距发布日期不超过七个自然日的有效利差或买方支付情景估算值。只有成交笔数不够。Neocloud 按独立参考实体筛选，不用项目贷款或可转债替代公司 CDS。<a href="https://sharonai.com/investors/" target="_blank" rel="noopener">Sharon AI · Nasdaq: SHAZ ↗</a></p>
     <h3>Single-name sample · 参考实体</h3>
     <p>DTCC SEC public credit files, grouped by UTC execution date. NEWT/TRAD only, corporate senior single names, 4.5–5.5 years remaining, quarterly 20th maturities. No packages, novations, explicit non-standard terms or indices. Only one settlement universe per entity, selected by notional currency. Names are matched to a fixed legal-entity alias list. Local labels identify the issuer family, not necessarily the listed parent as reference entity.</p>
@@ -57,9 +61,17 @@
     <h3>Upfront model · 两个付款方向</h3>
     <p>Only when the spread field is blank: a positive UFRO payment in the same currency, uncapped notional and explicit 100 or 500 bp annual coupon. The public amount does not establish payment direction. Each point is a scenario, not an observed price, confidence interval or ISDA valuation. Either direction can be infeasible.</p>
     <p>以保护买方为准。金色代表买方支付，紫色代表买方收取。模型将预付款除以名义本金，按正负方向分别加上自上个季度付息日至成交次日的应计保费（ACT/360）。不根据公司名称或历史高低猜测付款方向。</p>
-    <p>Assume 40% recovery, continuous premiums, constant hazard λ = s / 0.60, flat annual discount rates of 4% USD or 1% JPY. Solve (s − coupon) × [1 − exp(−(r + λ)T)] / (r + λ) = signed upfront / notional + accrued premium. T is remaining days / 365.25. Omit roots outside 0–10,000 bp. Rates are fixed assumptions, not current yield curves. No interpolation or mixing with reported spreads.</p>
+    <p>QuantLib IsdaCdsEngine, CDS2015 schedule, quarterly ACT/360 coupons, actual expiry, T+3 business day settlement, 40% recovery. Treat UFRO as absolute net cash. For each direction, add the accrued rebate to signed cash / notional. Solve for a nonnegative constant hazard matching the clean upfront, then report the fair running spread in bp. Omit infeasible solutions and values over 10,000 bp.</p>
+    <p>采用 QuantLib 的 ISDA 定价引擎。按实际到期日和季度付息日计算，假定回收率 40%。将期初付款视为扣除应计保费后的净额。方向未知，不能仅凭估算有解就判断实际付款方向。</p>
+    <p>Same-day discount proxies: USD Treasury and JPY Japanese government yields. Interpolate by tenor and bootstrap approximate semiannual discount factors. These are not licensed ISDA RFR curves or Bloomberg quotes. No curve on the trade date means no estimate.</p>
+    <p>美元和日元分别用成交当日的美债、日债收益率构建代理贴现曲线，不使用前一日利率。只在同一天的不同期限间插值，不补缺失交易日。并非官方 ISDA 利率曲线或交易商报价。</p>
+    <p id="cds-curves"></p>
+    <p><a href="https://cdsmodel.com/" target="_blank" rel="noopener">ISDA CDS Standard Model ↗</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView" target="_blank" rel="noopener">US Treasury ↗</a> · <a href="https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv" target="_blank" rel="noopener">Japan MOF ↗</a></p>
+    <h3>Frequency · 采样频率</h3>
+    <p>Weeks run Monday to Sunday UTC. For spreads, use the last valid daily median in each week or calendar quarter, not a period average. Activity sums available prints in the selected period. Partial periods include only observed dates within the selected range. No points or connecting lines across empty periods. The cards and statistics always use daily data.</p>
+    <p>周线和季线显示期内最后一个有效交易日的利差，日期为实际观测日，不是固定的周末或季末。成交笔数按所选范围内的可用记录求和。首尾期间可能不完整。无数据的期间留空，统计卡始终按日计算。</p>
     <h3>Comparisons · 变化与百分位</h3>
-    <p>5D and 20D compare the last observation with the exact fifth or twentieth prior weekday in the same series. A missing endpoint stays N/A, including holidays. Percentile is the mid-rank of the latest daily value over the file window, with at least 20 observation days. The 30-day baseline is the unweighted median of daily values in the 30 calendar days ending on the archive date. Display it only with at least three observation days. Activity counts eligible prints, including those without a price.</p>
+    <p>5D and 20D compare the last observation with the exact fifth or twentieth prior weekday in the same series. A missing endpoint stays N/A, including holidays. Percentile is the mid-rank of the latest daily value over the last 365 calendar days, with at least 20 observation days. The 30-day baseline is the unweighted median of daily values in the 30 calendar days ending on the archive date. Display it only with at least three observation days. Activity counts eligible prints, including those without a price.</p>
     <p>同口径比较，不向前填充。历史百分位至少需要 20 个有效观察日。缺失时不推断风险降低。所有数据独立展示，不计入 FSI、LPI 或五阶段传导链。</p>
     <p><a href="https://pddata.dtcc.com/ppd/secdashboard" target="_blank" rel="noopener">DTCC SEC Public Price Dissemination ↗</a> · <a href="https://github.com/Vincizh/market-fragility-dashboard/blob/main/ai_credit.py" target="_blank" rel="noopener">Filters &amp; model ↗</a> · <a href="data/ai-credit.json" target="_blank" rel="noopener">Daily aggregates ↗</a></p>
   </details>

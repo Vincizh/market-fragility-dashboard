@@ -6,6 +6,10 @@ from unittest.mock import patch
 from datetime import date
 
 import ai_credit as c
+import cds_isda as engine
+import QuantLib as ql
+
+CURVES = {"USD":{"2026-12-09":(4.,4.,4.,4.,4.,4.)}}
 
 
 def trade(identifier="1", action="NEWT", original="", **changes):
@@ -20,7 +24,7 @@ def trade(identifier="1", action="NEWT", original="", **changes):
 
 
 def points(*rows):
-    return c.aggregate(rows, date(2026, 1, 1), date(2026, 12, 13))["ORCL"]
+    return c.aggregate(rows, date(2026, 1, 1), date(2026, 12, 13), curves=CURVES)["ORCL"]
 
 
 def upfront(**changes):
@@ -146,7 +150,70 @@ class TestCDS(unittest.TestCase):
         self.assertLess(point["receive"], 100)
         self.assertNotIn("reported", point)
         self.assertNotIn("receive", points(upfront(**{"Other payment amount": "250000"}))[0])
-        self.assertAlmostEqual(c.implied(.05,5,.04,0),500)
+        self.assertEqual(c.aggregate([upfront()],date(2026,12,9),date(2026,12,9))["ORCL"],
+                         [{"d":"2026-12-09","trades":1}])
+
+    def test_isda_cash_round_trip(self):
+        # Independent par-spread check with QuantLib's conventionalSpread solver.
+        original = ql.Settings.instance().evaluationDate
+        try:
+            for ccy,rates in [("USD",(4.,4.1,4.2,4.3,4.4,4.5)),("JPY",(1.,)*7)]:
+                for trade_date in (date(2026,12,8),date(2026,3,20),date(2026,6,19)):
+                    expiry=date(2031,6,20)
+                    day=ql.Date.from_date(trade_date)
+                    ql.Settings.instance().evaluationDate=day
+                    cds,h=engine.contract(day,ql.Date.from_date(expiry),ccy,.01,rates)
+                    h.setValue(.067)
+                    cash=cds.fairUpfront()-cds.accrualRebate().amount()
+                    dates=ql.Schedule(day,ql.Date.from_date(expiry),ql.Period(ql.Quarterly),engine.calendar(ccy),
+                                      ql.Following,ql.Unadjusted,ql.DateGeneration.CDS2015,False)
+                    quoted=ql.CreditDefaultSwap(ql.Protection.Buyer,1.,cds.fairUpfront(),.01,dates,
+                               ql.Following,ql.Actual360(),True,True,day,cds.accrualRebate().date(),
+                               None,ql.Actual360(True),True,day,3)
+                    expected=quoted.conventionalSpread(.4,engine.discount_curve(day,ccy,rates),
+                                 ql.Actual365Fixed(),ql.CreditDefaultSwap.ISDA)*10000
+                    pay,receive=engine.scenarios(trade_date,expiry,ccy,.01,cash,rates)
+                    self.assertAlmostEqual(pay,expected,delta=.006)
+                    self.assertIsNone(receive)
+                    self.assertEqual(cds.protectionEndDate(),ql.Date.from_date(expiry))
+                    self.assertEqual(ql.Settings.instance().evaluationDate,day)
+                    self.assertAlmostEqual(engine.solve(cds,h,0),100,delta=.01)
+        finally:
+            ql.Settings.instance().evaluationDate=original
+
+    def test_proxy_curve_inputs(self):
+        day=date(2026,12,9)
+        usd=b"Date,6 Mo,1 Yr,2 Yr,3 Yr,5 Yr,7 Yr\n12/09/2026,4,4,4,4,4,4\n12/08/2026,1,,2,3,4,5"
+        jpy=b"Interest Rate\nDate,1Y,2Y,3Y,4Y,5Y,6Y,7Y\n2026/12/9,1,2,3,4,5,6,7"
+        self.assertEqual(dict(engine.parse_rates(usd,"USD",date(2026,12,8),day)),CURVES["USD"])
+        self.assertEqual(dict(engine.parse_rates(jpy,"JPY",day,day)),{"2026-12-09":(1,2,3,4,5,6,7)})
+        shifted={"USD":{"2026-12-08":(4.,)*6}}
+        self.assertNotIn("pay",c.aggregate([upfront()],day,day,curves=shifted)["ORCL"][0])
+        self.assertEqual(c.aggregate([trade()],day,day,curves=shifted)["ORCL"][0]["reported"],120)
+        low=engine.scenarios(day,date(2031,12,20),"USD",.01,.1,(1.,)*6)
+        high=engine.scenarios(day,date(2031,12,20),"USD",.01,.1,(5.,)*6)
+        self.assertGreater(high[0],low[0])
+
+    def test_archive_retry_scope(self):
+        old={"through":"2026-12-13","version":c.VERSION,"missing":["2024-10-01"]}
+        self.assertFalse(c.due(old,date(2026,12,14)))
+        self.assertTrue(c.due(old,date(2026,12,15)))
+        self.assertTrue(c.due({**old,"missing":["2026-12-11"]},date(2026,12,14)))
+        self.assertTrue(c.due({**old,"curvePending":True},date(2026,12,14)))
+
+    def test_retired_history_not_repriced_or_forward_filled(self):
+        prior={"version":c.VERSION,"start":"2024-09-02","through":"2026-12-12","missing":[],
+               "series":{"ORCL":[{"d":"2024-10-02","pay":120},{"d":"2026-12-11","pay":355}]}}
+        points={"ORCL":[{"d":"2026-12-11","pay":362}]}
+        missing=["2024-10-02"]
+        c.keep_history({**prior,"version":6},points,missing,"2025-12-14")
+        self.assertEqual(len(points["ORCL"]),1)
+        c.keep_history(prior,points,missing,"2025-12-14")
+        self.assertEqual(points["ORCL"],[{"d":"2024-10-02","pay":120},{"d":"2026-12-11","pay":362}])
+        old={**prior,"missing":missing,"retainedBefore":"2025-12-14","series":points}
+        newer={"ORCL":[]}
+        self.assertEqual(c.keep_history(old,newer,missing,"2025-12-15"),"2025-12-15")
+        self.assertEqual(newer["ORCL"],[{"d":"2024-10-02","pay":120}])
 
     def test_uncertain_cash(self):
         for key, value in (("Notional amount-Leg 1","5,000,000+"), ("Other payment currency","JPY"),

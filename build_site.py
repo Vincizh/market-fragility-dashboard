@@ -173,8 +173,8 @@ def build(source, dest, modules):
     cds_lag = (date.fromisoformat(cds["asof"]) - date.fromisoformat(cds["through"])).days
     cds_health = (f'<div class="related"><a href="ai-credit.html">AI Credit Stress · DTCC SEC ↗</a>'
                   f'<span>Separate feed · Through {cds["through"]} UTC · '
-                  f'{"STALE" if cds_lag > 1 else "Partial" if cds["missing"] else "Up to date"}'
-                  f' · {len(cds["missing"])} missing files</span></div>')
+                  f'{"STALE" if cds_lag > 1 else "Partial year" if any((date.fromisoformat(cds["through"])-date.fromisoformat(d)).days<365 for d in cds["missing"]) else "Up to date"}'
+                  f' · {len(cds["missing"])} missing files since {cds["start"]}</span></div>')
     content = {
         "index": summary(doc, js, icon),
         "watchlist": '<div id="favorites"></div>',

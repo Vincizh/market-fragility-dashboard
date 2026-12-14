@@ -76,7 +76,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install yfinance requests pandas numpy openpyxl beautifulsoup4
+          pip install yfinance requests pandas numpy openpyxl beautifulsoup4 QuantLib==1.44
 
       - name: Unit tests
         run: |
@@ -86,15 +86,17 @@ jobs:
         id: dtcc
         run: |
           echo "date=$(date -u -d yesterday +%F)" >> "$GITHUB_OUTPUT"
-          python -c 'from ai_credit import *; d=json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}; print("due="+str(d.get("version")!=VERSION or d.get("through")!=str(datetime.now(timezone.utc).date()-timedelta(days=1)) or bool(d.get("missing"))).lower())' >> "$GITHUB_OUTPUT"
+          python -c 'from ai_credit import *; d=json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}; print("due="+str(due(d,datetime.now(timezone.utc).date())).lower())' >> "$GITHUB_OUTPUT"
 
       - name: Reuse completed daily SEC archives
         if: steps.dtcc.outputs.due == 'true'
         uses: actions/cache@v4
         with:
           path: /tmp/dtcc
-          key: dtcc-sec-v2-${{ steps.dtcc.outputs.date }}
-          restore-keys: dtcc-sec-v2-
+          key: dtcc-sec-v3-${{ steps.dtcc.outputs.date }}
+          restore-keys: |
+            dtcc-sec-v3-
+            dtcc-sec-v2-
 
       - name: Refresh AI credit aggregates
         run: python ai_credit.py

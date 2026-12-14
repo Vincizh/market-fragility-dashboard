@@ -13,10 +13,12 @@ import tempfile
 from pathlib import Path
 import zipfile
 import requests
+import cds_isda
 
 BASE = "https://kgc0418-tdw-data-0.s3.amazonaws.com/sec/eod"
 OUTPUT = Path("data/ai-credit.json")
-VERSION = 6
+VERSION = 7
+HISTORY_START = date(2024, 9, 2)
 MAX_AGE = 7
 
 # Exact legal reference names, not a fuzzy ticker search. Related issuers
@@ -201,24 +203,7 @@ def number(s):
         return None
 
 
-def implied(coupon, years, discount, clean):
-    """Flat intensity, continuous premium and protection. Not an ISDA mark."""
-    def pv(spread):
-        rate = discount + spread / .6
-        return (spread - coupon) * -math.expm1(-rate * years) / rate
-    lo, hi = 0., 1.
-    if not pv(lo) <= clean <= pv(hi):
-        return None
-    for _ in range(40):
-        mid = (lo + hi) / 2
-        if pv(mid) < clean:
-            lo = mid
-        else:
-            hi = mid
-    return round(10000 * (lo + hi) / 2, 2)
-
-
-def measures(r, day, years, key):
+def measures(r, day, expiry, key, rates):
     val = number(r["Spread-Leg 1"])
     notation = r["Spread notation-Leg 1"]
     direct = val * {"3": 10000, "4": 1}.get(notation, 0) if val else None
@@ -235,12 +220,9 @@ def measures(r, day, years, key):
             or coupon not in (.01, .05) or r["Other payment type"] != "UFRO"
             or r["Other payment currency"] != ISSUERS[key]["ccy"]):
         return direct, None, None
-    last = max(date(y, m, 20) for y in (day.year-1, day.year) for m in (3, 6, 9, 12)
-               if date(y, m, 20) <= day)
-    accrual = coupon * ((day-last).days + 1) / 360
-    rate = {"USD": .04, "EUR": .025, "JPY": .01}[ISSUERS[key]["ccy"]]
-    return (None, implied(coupon, years, rate, accrual + cash/notional),
-            implied(coupon, years, rate, accrual - cash/notional))
+    if not rates:
+        return None, None, None
+    return (None, *cds_isda.scenarios(day,expiry,ISSUERS[key]["ccy"],coupon,cash/notional,tuple(rates)))
 
 
 def unpriced_code(r):
@@ -259,7 +241,7 @@ def unpriced_code(r):
     return "model"
 
 
-def aggregate(stream, start, end, screen=None):
+def aggregate(stream, start, end, screen=None, curves=None):
     grouped, seen = defaultdict(list), set()
     if screen is not None:
         screen.update({k: {"excluded": {}} for k in ISSUERS})
@@ -299,14 +281,18 @@ def aggregate(stream, start, end, screen=None):
         if signature in seen:
             continue
         seen.add(signature)
-        values = measures(r, day, years, key)
+        rates = (curves or {}).get(ISSUERS[key]["ccy"],{}).get(day.isoformat())
+        values = measures(r, day, expiry, key, rates)
         grouped[key, day.isoformat()].append(values)
         if screen is not None and values[0] is None and values[1] is None:
             item = screen[key].get("unpriced", {})
             if day.isoformat() > item.get("date", ""):
                 item = screen[key]["unpriced"] = {"date":day.isoformat(), "codes":[]}
             if day.isoformat() == item["date"]:
-                item["codes"] = sorted(set(item["codes"]) | {unpriced_code(r)})
+                code = unpriced_code(r)
+                if code=="model" and not rates:
+                    code = "curve"
+                item["codes"] = sorted(set(item["codes"]) | {code})
     points = {k: [] for k in ISSUERS}
     for (key, day), group in sorted(grouped.items()):
         item = {"d": day, "trades": len(group)}
@@ -319,12 +305,37 @@ def aggregate(stream, start, end, screen=None):
     return points
 
 
+def due(old, today):
+    end = today-timedelta(days=1)
+    return (old.get("through")!=end.isoformat() or old.get("version")!=VERSION
+            or any(d >= (end-timedelta(days=7)).isoformat() for d in old.get("missing",[]))
+            or bool(old.get("curvePending")))
+
+
+def keep_history(old, points, missing, recent):
+    """If upstream retires an old archive, retain the previously reconciled prefix.
+
+    Never substitute one model version for another or fill individual prices.
+    Rebuild all recent days including corrections every time.
+    """
+    if old.get("version") != VERSION:
+        return None
+    retired = [d for d in missing if d<recent and old["start"]<=d<=old["through"]
+               and (d not in old["missing"] or d < (old.get("retainedBefore") or ""))]
+    if not retired:
+        return None
+    for k in points:
+        points[k] = ([p for p in old["series"].get(k,[]) if p["d"]<recent] +
+                     [p for p in points[k] if p["d"]>=recent])
+    return recent
+
+
 def refresh(folder, output=OUTPUT, today=None):
     today = today or datetime.now(timezone.utc).date()
     end = today - timedelta(days=1)
-    start = end - timedelta(days=364)
+    start = HISTORY_START
     old = json.loads(output.read_text()) if output.exists() else {}
-    if old.get("through") == end.isoformat() and old.get("version") == VERSION and not old.get("missing"):
+    if not due(old,today):
         return old
     def get(day):
         try:
@@ -332,19 +343,32 @@ def refresh(folder, output=OUTPUT, today=None):
         except (requests.RequestException, ValueError, zipfile.BadZipFile, OSError) as exc:
             print("DTCC unavailable:", day, type(exc).__name__)
             return None
-    days = [start + timedelta(days=i) for i in range(365)]
+    days = [start + timedelta(days=i) for i in range((end-start).days+1)]
     with ThreadPoolExecutor(4) as pool:
         paths = dict(zip(days, pool.map(get, days)))
     missing = [d.isoformat() for d, p in paths.items() if not p]
-    if len(missing) > 8 or not paths[end] or (missing and old.get("through") and
-            any(d <= old["through"] and d not in old.get("missing", []) for d in missing)):
+    recent = (end-timedelta(days=364)).isoformat()
+    if sum(d>=recent for d in missing)>8 or not paths[end] or (missing and old.get("through") and
+            any(recent <= d <= old["through"] and d not in old.get("missing", []) for d in missing)):
         raise ValueError("incomplete archive, keeping last successful snapshot")
+    curves = cds_isda.get_rates(folder,start,end)
+    if any(len(values)<.5*len(days) for values in curves.values()):
+        raise ValueError("incomplete proxy curve history")
     screen = {}
-    points = aggregate((row for path in paths.values() if path for row in rows(path)), start, end, screen)
+    points = aggregate((row for path in paths.values() if path for row in rows(path)), start, end, screen, curves)
+    retained = keep_history(old,points,missing,recent)
+    if old.get("version")==VERSION:
+        for k,prior in old["series"].items():
+            if k in ISSUERS and any(p.get("pay") is not None and p["d"] not in curves[ISSUERS[k]["ccy"]]
+                                    and (not retained or p["d"]>=retained) for p in prior):
+                raise ValueError("lost a previously available discount date")
     if not all(points[k] for k in ("ORCL","CRWV","9984")):
         raise ValueError("unexpected loss of core coverage")
+    pending = any(item.get("unpriced",{}).get("date")==end.isoformat()
+                  and "curve" in item["unpriced"]["codes"] for item in screen.values())
     data = dict(version=VERSION, start=start.isoformat(), through=end.isoformat(), missing=missing, series=points,
-                screen=screen)
+                screen=screen, model="QuantLib ISDA", curveThrough={k:max(v) for k,v in curves.items()},
+                curvePending=pending, retainedBefore=retained)
     output.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False) + "\n")
     return data
 
@@ -354,7 +378,7 @@ if __name__ == "__main__":
     try:
         data = refresh(folder)
     except Exception as exc:
-        if not OUTPUT.exists():
+        if not OUTPUT.exists() or json.loads(OUTPUT.read_text()).get("version") != VERSION:
             raise
         print("::warning::DTCC refresh failed; keeping dated prior observations:", type(exc).__name__)
         data = json.loads(OUTPUT.read_text())
