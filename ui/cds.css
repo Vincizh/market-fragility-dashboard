@@ -69,6 +69,7 @@ body[data-page="ai-credit"] .v-heading{margin-bottom:9px}
   #cds-metrics{grid-template-columns:repeat(2,1fr)}
   #cds-metrics b{font-size:16px}
   #cds-switch{gap:5px;margin-top:10px}
+  #cds-switch:has(>button:nth-child(6):last-child){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   #cds-switch button{font-size:12px;padding:8px 6px;flex:1 0 auto}
   #cds-roster>div{display:block}
   #cds-roster b{display:block}
