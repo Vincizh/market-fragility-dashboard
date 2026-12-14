@@ -29,7 +29,7 @@ try {
     p.on('response',r=>{if(r.status()>=400 && r.url().startsWith(base)) errors.push([r.url(),r.status()]);});
     await p.goto(base);
     const links=await p.locator('nav a').evaluateAll(a=>a.map(el=>el.getAttribute('href')));
-    assert.equal(links.length,13);
+    assert.equal(links.length,14);
     assert.equal(await p.locator('.link-stage').count(),5);
     assert.equal(await p.locator('.tile').count(),8);
     assert.equal(await p.locator('#hgex-state,#dash-state').count(),2);
@@ -84,6 +84,29 @@ try {
       if(report.overflow>1 || report.absent.length) errors.push([width,route,report]);
       if(route==='recovery.html') assert(await p.locator('.confirm-counter').isVisible());
       if(route==='health.html') assert(await p.locator('.health-table tr').count()>1);
+      if(route==='ai-credit.html'){
+        assert.equal(await p.locator('#cds-core button').count(),3);
+        await p.locator('[data-key="CRWV"]').click();
+        await p.locator('[data-mode="pay"]').click();
+        assert(await p.locator('#cds-legend').innerText().then(x=>x.includes('receives')));
+        await p.locator('[data-mode="trades"]').click();
+        assert(await p.locator('#cds-plot svg path').count()>4);
+        await p.locator('[data-months="3"]').click();
+        await p.locator('#cds-basis').selectOption('trades');
+        await p.locator('#cds-q').fill('SoftBank');
+        await p.locator('[data-issuer="9984"]').click();
+        assert.match(await p.locator('#cds-issuer').innerText(),/SoftBank Group.*[\s\S]*JPY/);
+        await p.locator('#cds-issuer .pin').click();
+        await p.goto(base+'watchlist.html');
+        await p.locator('a[href="ai-credit.html#cds-9984"]').click();
+        await p.locator('#cds-issuer [data-pin="cds-9984"][aria-pressed="true"]').click();
+        await p.locator('#find').click();
+        await p.locator('#finder input').fill('NVDA CDS');
+        await p.keyboard.press('Enter');
+        await p.locator('#cds-issuer [data-pin="cds-NVDA"]').waitFor();
+        await p.locator('#cds-method summary').click();
+        assert(await p.locator('#cds-quality').isVisible());
+      }
       if(route==='calendar.html') assert(await p.locator('#chart-stress-cal').isVisible());
       if(['credit.html','rates.html','liquidity.html'].includes(route)){
         const range=p.locator('.mod-ranges button').first();

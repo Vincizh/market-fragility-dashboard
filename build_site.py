@@ -12,6 +12,7 @@ import re
 import shutil
 
 from bs4 import BeautifulSoup
+import ai_credit
 
 ROOT = Path(__file__).parent
 PAGES = {
@@ -25,11 +26,13 @@ PAGES = {
     "breadth": ("Market breadth", "市场广度", "chart-pie"),
     "volatility": ("Volatility & gamma", "波动与做市商对冲", "chart-candlestick"),
     "recovery": ("Recovery signals", "修复信号", "heart-pulse"),
+    "ai-credit": ("AI Credit Stress", "AI 信用压力", "cpu"),
     "calendar": ("Stress calendar", "压力日历", "calendar-days"),
     "methods": ("Methodology", "方法说明", "book-open"),
     "health": ("Data health", "数据健康", "database"),
 }
-GROUPS = {"funding": "Macro & liquidity", "positioning": "Market structure", "calendar": "Resources"}
+GROUPS = {"funding": "Macro & liquidity", "positioning": "Market structure",
+          "ai-credit": "Thematic research", "calendar": "Resources"}
 LABELS = {
     "chart-fsi": "Funding Stress Index (FSI)", "mcc-sofr-disp": "SOFR 99th minus median",
     "mcc-sofr-vol": "SOFR volume", "mcc-srf": "Standing Repo Facility (SRF)",
@@ -135,7 +138,7 @@ def build(source, dest, modules):
         shutil.copyfile(modules / lib / path, assets / filename)
         if path != "LICENSE":
             shutil.copyfile(modules / lib / "LICENSE", assets / (filename + ".LICENSE.txt"))
-    for fname in ("desk.css", "desk.js"):
+    for fname in ("desk.css", "desk.js", "cds.js", "cds.css"):
         shutil.copyfile(ROOT / "web" / fname, assets / fname)
     (assets / "charts.css").write_text("\n".join(x.get_text() for x in doc.select("style")))
 
@@ -165,18 +168,29 @@ def build(source, dest, modules):
         breadth.append(str(child.extract()))
     assert crowd.select_one(".cot-fresh,.cot-stale"), "Missing COT boundary"
     # Preserve the detailed card even when FSI is unavailable.
+    cds = json.loads((ROOT / ai_credit.OUTPUT).read_text())
+    cds["issuers"] = list(ai_credit.ISSUERS.values())
+    cds["asof"] = js_value(js, "today")
+    cds_lag = (date.fromisoformat(cds["asof"]) - date.fromisoformat(cds["through"])).days
+    cds_health = (f'<div class="related"><a href="ai-credit.html">AI Credit Stress · DTCC SEC ↗</a>'
+                  f'<span>Separate feed · Through {cds["through"]} UTC · '
+                  f'{"STALE" if cds_lag > 1 else "Partial" if cds["missing"] else "Up to date"}'
+                  f' · {len(cds["missing"])} missing files</span></div>')
     content = {
         "index": summary(doc, js, icon),
         "watchlist": '<div id="favorites"></div>',
         "funding": str(doc.select_one(".sofr-hero")) + str(doc.select_one(".fsi-card")) + section("funding"),
         "liquidity": section("lpi") + section("fedbs"),
-        "credit": section("credit"), "rates": section("rates"),
+        "credit": '<div class="related"><a href="ai-credit.html">AI Credit Stress · Single-name CDS ↗</a></div>' + section("credit"),
+        "rates": section("rates"),
         "breadth": "".join(breadth), "positioning": section("crowding"),
         "volatility": ('<div class="related"><a href="recovery.html#chart-vix">VIX spot ↗</a>'
                        '<a href="recovery.html#chart-vix-term">VIX term structure ↗</a>'
                        '<a href="recovery.html#chart-corr">Sector correlation ↗</a></div>'
                        + section("amplifiers")), "recovery": section("recovery"),
-        "calendar": section("calendar"), "health": section("methods"),
+        "calendar": section("calendar"), "health": cds_health + section("methods"),
+        "ai-credit": (ROOT / "web/cds.html").read_text() +
+                     f'<script type="application/json" id="cds-data">{pack(cds)}</script>',
         "methods": (ROOT / "web/methods.html").read_text(),
     }
     catalog = {}
@@ -251,6 +265,9 @@ def build(source, dest, modules):
                       "fcc-tape-rsp":"breadth","gxc-spy":"volatility","chart-vix":"recovery"}[key],
                 LABELS.get(key, {"mcc-netliq":"Net liquidity","fcc-tape-rsp":"RSP / SPY","gxc-spy":"SPY net GEX","chart-vix":"VIX spot"}.get(key)))
     stamp = doc.select_one(".timestamp").text.replace("Last updated: ", "")
+    for item in cds["issuers"]:
+        name = item["name"] + " · " + item["id"] + " 5Y CDS"
+        add("cds-" + item["id"], "ai-credit", name)
     chip = doc.select_one(".health-chip")
     icons = {key: icon(key) for key in ("star", "arrow-up-right", "x", "search", "plus")}
     for page, html in content.items():
@@ -263,7 +280,9 @@ def build(source, dest, modules):
         title, zh, _ = PAGES[page]
         header = "" if page == "index" else f'<div class="v-heading"><h1>{title}</h1><span>{zh}</span></div>'
         scripts = ""
-        if page not in ("index", "methods", "watchlist", "health"):
+        if page == "ai-credit":
+            scripts = '<script src="ui/cds.js" defer></script>'
+        elif page not in ("index", "methods", "watchlist", "health"):
             render = parts["render"]
             scripts = ('<script src="ui/plotly.min.js"></script><script>\n' + parts["base"]
                        + parts.get(page, "") + "var MFD=" + pack(local_charts[page]) + ";\n"
@@ -277,7 +296,8 @@ def build(source, dest, modules):
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <title>{title} · Market Fragility Dashboard</title>
         <link rel="preload" href="ui/inter.woff2" as="font" type="font/woff2" crossorigin>
-        <link rel="stylesheet" href="ui/charts.css"><link rel="stylesheet" href="ui/desk.css"></head>
+        <link rel="stylesheet" href="ui/charts.css"><link rel="stylesheet" href="ui/desk.css">
+        {'<link rel="stylesheet" href="ui/cds.css">' if page == "ai-credit" else ''}</head>
         <body data-page="{page}"><aside id="rail">
         <a class="brand" href="index.html" title="Market Fragility Dashboard">{icon('activity')}<span>Market Fragility</span></a>
         <nav>{nav}</nav>

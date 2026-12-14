@@ -1,6 +1,6 @@
 # Market Fragility Dashboard
 
-A public-data dashboard for **market fragility, not market direction**. V5 is a 13-page site. The overview puts the daily Funding Stress Index next to the five-stage chain. Open Key takeaway for trigger details and the change log. Eight cards compare readings over one week, one month or three months.
+A public-data dashboard for **market fragility, not market direction**. V5 is a 14-page site. The overview puts the daily Funding Stress Index next to the five-stage chain. Open Key takeaway for trigger details and the change log. Eight cards compare readings over one week, one month or three months.
 
 Use Ctrl+K (Cmd+K on Mac) to open a chart or page directly. Star an indicator to save it in Watchlist on this browser. The sidebar collapses on desktop and opens as a drawer on mobile. Each research page has its own URL, and old section bookmarks redirect to the relevant page. The research is organised around four questions:
 
@@ -14,6 +14,12 @@ Stress Calendar, Methodology and Data Health have separate pages. The source cou
 **Live dashboard:** <https://vincizh.github.io/market-fragility-dashboard/>
 
 The dashboard is deterministic and refreshes about twice an hour through GitHub Actions, with automatic retries. A missing upstream source degrades only that module; stale or date-misaligned data is shown in gray and is never rendered as a current value.
+
+## AI Credit Stress
+
+[AI Credit Stress](https://vincizh.github.io/market-fragility-dashboard/ai-credit.html) is a standalone corporate CDS monitor. It screens 85 reference entities daily, including financing, cloud, chips, data centers, networks, power and private credit comparators. It does not enter the fragility chain, FSI or LPI. Search a company or open a bookmark such as `ai-credit.html#cds-CRWV`.
+
+The [DTCC SEC dashboard](https://pddata.dtcc.com/ppd/secdashboard) provides daily public transaction files, not dealer closing quotes. The local build cache holds the archives. Only daily derived statistics are published in `data/ai-credit.json`. CI checks the last completed UTC date, reuses downloaded days, replays corrections across the 365-day window and keeps the dated last successful snapshot on outages. See [methodology](https://vincizh.github.io/market-fragility-dashboard/ai-credit.html#cds-method) for the exact spread, activity and hypothetical upfront branches. Watchlist links open the issuer detail instead of silently choosing a model price.
 
 ## Current modules
 
@@ -138,7 +144,8 @@ DIX is **not an automated signal or score** in this repository. FINRA ATS or Reg
 
 ```bash
 pip install yfinance requests pandas numpy openpyxl beautifulsoup4
-python -m unittest test_fast_metrics test_fred_monitor test_dash_state test_stress_calendar test_index_gex test_fragility_chain test_refresh_guard
+python -m unittest test_fast_metrics test_fred_monitor test_dash_state test_stress_calendar test_index_gex test_fragility_chain test_refresh_guard test_ai_credit
+python ai_credit.py                  # DTCC_CACHE overrides the temporary archive directory
 npm install --no-save playwright@1.55.0 lucide-static@0.468.0 @fontsource-variable/inter@5.2.5 plotly.js-dist-min@2.27.0
 npx playwright install chromium
 # Use a disposable checkout. The generator also updates data files.
@@ -148,6 +155,7 @@ node test_dashboard_browser.mjs index.html
 node test_dashboard_degraded.mjs index.html
 node test_dashboard_fred_cache.mjs index-degraded.html
 python build_site.py index.html ../dashboard-preview
+mkdir -p ../dashboard-preview/data && cp data/ai-credit.json ../dashboard-preview/data/
 node test_site.mjs ../dashboard-preview
 python -m http.server 8000 --directory ../dashboard-preview
 ```

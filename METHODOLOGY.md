@@ -204,3 +204,11 @@ All series are fetched from fredgraph.csv except BGCR and BGCRVOL, which come fr
 | [DTWEXBGS](https://fred.stlouisfed.org/series/DTWEXBGS) | Nominal broad US dollar index | rates | index | index | daily business day | 8 | context |
 | [VIXCLS](https://fred.stlouisfed.org/series/VIXCLS) | CBOE Volatility Index close | vol | index | index | daily business day | 5 | context |
 | [VXVCLS](https://fred.stlouisfed.org/series/VXVCLS) | CBOE 3-month Volatility Index close | vol | index | index | daily business day | 5 | context |
+
+## AI Credit Stress: five-year senior corporate CDS
+
+Source: [DTCC SEC public dissemination](https://pddata.dtcc.com/ppd/secdashboard). The [standalone monitor](https://vincizh.github.io/market-fragility-dashboard/ai-credit.html#cds-method) uses a 365-day window of UTC execution dates, a 4.5 to 5.5-year remaining tenor, quarterly 20th maturities and one notional currency per reference entity. Exact legal-name aliases, not parent equity tickers, determine membership. Only NEWT/TRAD senior corporate single-name prints outside packages are eligible. Corrected prints replace originals, errors are removed, and economically identical same-time reports are counted once. Aggregate counts are not total market volumes.
+
+Reported medians use valid Spread-Leg 1 values only (notation 3 × 10,000 or 4 in bp; 10–10,000 bp). Exclude ambiguous CoreWeave upfront rows without fixed coupons. Thin means fewer than three eligible prints; more than seven calendar days old is stale. The 5D/20D comparisons use exact prior weekdays, without filling holidays. Percentiles are mid-ranks with at least 20 daily observations. Missing periods are not interpreted as zero risk.
+
+The two model scenarios are separate from reported spreads. With no reported spread, a known 1% or 5% coupon, uncapped notional and a single same-currency upfront amount, assume each payment direction in turn. Solve the flat-hazard continuous-premium equation described on the page using 40% recovery and assumed rates of 4% USD, 2.5% EUR and 1% JPY. Impossible solutions are absent. This is neither an ISDA curve nor a dealer quote. The monitor has no scoring impact.

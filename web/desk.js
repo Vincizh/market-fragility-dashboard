@@ -84,12 +84,13 @@
     if ((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k') { e.preventDefault(); $('#find').click(); }
     if (!finder.open || e.target!==query) return;
     if (['ArrowDown','ArrowUp'].includes(e.key)) {e.preventDefault(); selectIndex(active+(e.key==='ArrowUp'?-1:1));}
-    if (e.key==='Enter') $('a.selected', results)?.click();
+    if (e.key==='Enter') {e.preventDefault(); $('a.selected', results)?.click();}
   });
 
   function jump() {
     const id=location.hash.slice(1);
     if (!id) return;
+    if(page==='ai-credit' && id.startsWith('cds-')) return;
     const el=document.getElementById(id);
     if (!el) {
       const target = links[id] || items[id]?.page;
@@ -117,6 +118,7 @@
       b.setAttribute('aria-label', b.title);
     }
   }
+  document.addEventListener('cds-selected',stars);
   document.addEventListener('click', e=>{
     const b=e.target.closest('[data-pin]');
     if(!b) return;

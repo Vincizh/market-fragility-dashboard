@@ -80,7 +80,24 @@ jobs:
 
       - name: Unit tests
         run: |
-          python -m unittest test_fast_metrics test_fred_monitor test_dash_state test_stress_calendar test_index_gex test_fragility_chain test_refresh_guard
+          python -m unittest test_fast_metrics test_fred_monitor test_dash_state test_stress_calendar test_index_gex test_fragility_chain test_refresh_guard test_ai_credit
+
+      - name: Check DTCC reporting day
+        id: dtcc
+        run: |
+          echo "date=$(date -u -d yesterday +%F)" >> "$GITHUB_OUTPUT"
+          python -c 'from ai_credit import *; d=json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}; print("due="+str(d.get("version")!=VERSION or d.get("through")!=str(datetime.now(timezone.utc).date()-timedelta(days=1)) or bool(d.get("missing"))).lower())' >> "$GITHUB_OUTPUT"
+
+      - name: Reuse completed daily SEC archives
+        if: steps.dtcc.outputs.due == 'true'
+        uses: actions/cache@v4
+        with:
+          path: /tmp/dtcc
+          key: dtcc-sec-v2-${{ steps.dtcc.outputs.date }}
+          restore-keys: dtcc-sec-v2-
+
+      - name: Refresh AI credit aggregates
+        run: python ai_credit.py
 
       # Degraded-source scenario: every live FRED request is forced to fail so the page is built
       # from the archived official CSVs. The artifact is only used for the test and is not committed.
@@ -114,7 +131,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html watchlist.html funding.html liquidity.html credit.html rates.html positioning.html breadth.html volatility.html recovery.html calendar.html methods.html health.html ui/
+          git add index.html watchlist.html funding.html liquidity.html credit.html rates.html positioning.html breadth.html volatility.html recovery.html calendar.html methods.html health.html ai-credit.html data/ai-credit.json ui/
           git add data/spy-concentration-history.json data/fred-cache data/health.json data/chain-state.json
           git diff --staged --quiet || git commit -m "chore: auto-update dashboard $(date -u '+%Y-%m-%d %H:%M UTC')"
           git pull --rebase -X theirs origin main
