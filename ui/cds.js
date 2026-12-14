@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById('cds-'+id);
-  const {series,issuers,through,start,asof,missing,maxAge,roster,coverage} = JSON.parse($('data').textContent);
+  const {series,issuers,through,start,asof,missing,maxAge,roster,gaps} = JSON.parse($('data').textContent);
   const star = JSON.parse(document.getElementById('desk-data').textContent).icons.star;
   const labels = {reported:'Reported', pay:'Buyer pays', receive:'Buyer receives', trades:'Trades'};
   const core = ['ORCL','CRWV','9984'], day = 86400000;
@@ -39,10 +39,56 @@
   $('quality').textContent=start+' to '+through+' · '+(365-missing.length)+'/365 daily files · '+count('reported')+' with a reported spread · '+(issuers.length-count('reported'))+' model only. '+(missing.length?'Missing: '+missing.join(', '):'');
   let selected=primary, mode='reported', months=12;
   $('detail').hidden=!primary;
-  $('roster').innerHTML=Object.entries(coverage).map(([group,ids])=>'<div><b>'+escape(group)+'</b><span>'+ids.map(k=>{
-    const label=escape(roster[k].name)+(k==='SHAZ'?' (SHAZ)':'');
-    return names[k]?'<button data-key="'+k+'">'+label+'</button>':label;
-  }).join(' · ')+'</span></div>').join('');
+  const gapGroups={
+    excluded:['Contract mismatch · 合约不符','Name matched, but no contract qualified. 匹配到参考实体，但合约未通过筛选。'],
+    unpriced:['No usable spread · 利差不可用','Eligible trades, no current spread. 有合格成交，但缺少可用的近期利差或估算值。'],
+    expired:['Stale spread · 利差过期','Last usable spread is over '+maxAge+' days old. 最近有效利差距发布日已超过 '+maxAge+' 天。'],
+    unmatched:['No match · 未匹配到记录','No exact entity match in available files. 在可用公开记录中，未匹配到该法律实体的名称或别名。'],
+    unknown:['Incomplete history · 缺少筛选记录','No eligible observations. 现有数据不足以判断具体原因。']
+  };
+  const explanations={
+    product:'Product not classified as senior single-name corporate CDS · 合约未标为单一企业的优先债 CDS',
+    terms:'Package or nonstandard terms · 组合交易、组合标记不明或条款非标准',
+    currency:'Notional currency mismatch · 名义本金币种不符',
+    tenor:'Wrong tenor or maturity date · 剩余期限不在 4.5 至 5.5 年内，或到期日不符',
+    expiry:'Missing or invalid expiry · 到期日缺失或无效',
+    spread_format:'Invalid unit or range · 按披露单位换算后，利差无效或超出允许范围',
+    spread_terms:'Ambiguous spread · 缺少固定票息，无法判断是否为完整利差',
+    no_upfront:'No usable upfront amount · 未披露可用的期初付款金额',
+    notional:'No usable notional · 缺少可用的名义本金',
+    coupon:'Missing or unsupported coupon · 票息缺失或不是 100 或 500 bp',
+    model:'No valid estimate · 付款条件不符或模型无法得出有效估算'
+  };
+  function gapName(key){
+    const suffix={SHAZ:' (SHAZ)',NBIS:' (NBIS)',AWS:' (AWS)'}[key]||'';
+    return '<a data-gap="'+key+'" href="#cds-'+key+'">'+escape(roster[key].name+suffix)+'</a>';
+  }
+  function gapRow([key,g]){
+    const why=(g.reasons||[]).map(code=>explanations[code]).filter(Boolean);
+    const dates=g.lastMatch?['Last match 最近匹配 '+g.lastMatch]:g.lastTrade?
+      ['Trade 最近成交 '+g.lastTrade,'Spread 最近有效利差 '+(g.lastSpread||'N/A')]:[];
+    return '<div class="gap-row">'+gapName(key)+(dates.length?'<div class="gap-dates">'+dates.map(d=>'<small>'+escape(d)+'</small>').join('')+'</div>':'')+
+      (why.length?'<span>'+why.join(' / ')+'</span>':'')+'</div>';
+  }
+  function renderGaps(){
+    const entries=Object.entries(gaps);
+    $('jump').textContent='Coverage gaps · 未纳入主图 ('+entries.length+') ↘';
+    $('window').textContent=start+' 至 '+through+' UTC · '+(365-missing.length)+'/365 files';
+    $('gap-summary').textContent=issuers.length+' on chart · '+entries.length+' without a current spread · 每日筛选 '+Object.keys(roster).length+
+      ' 个标的。有效利差或估算值距发布日不超过 '+maxAge+' 天，就会自动进入主图。'+
+      (missing.length?'Partial archive · 缺少 '+missing.length+' 天记录。':'')+
+      (span(asof,through)>1?'Stale archive · 数据更新滞后。':'');
+    $('reasons').innerHTML=Object.entries(gapGroups).map(([status,[title,desc]])=>{
+      const group=entries.filter(([,g])=>g.status===status);
+      if(!group.length)return '';
+      group.sort((a,b)=>(b[1].lastSpread||'').localeCompare(a[1].lastSpread||''));
+      const list=status==='unmatched'||status==='unknown';
+      return '<section data-status="'+status+'"><div><h3>'+title+' <small>'+group.length+'</small></h3><p>'+desc+'</p></div>'+
+        (list?'<div class="gap-list">'+group.map(([key])=>gapName(key)).join('')+'</div>':
+          '<div>'+group.map(gapRow).join('')+'</div>')+'</section>';
+    }).join('');
+  }
+  renderGaps();
   const extras=issuers.filter(i=>!featured.includes(i.id));
   $('switch').hidden=!extras.length;
   $('switch').innerHTML=extras.map(i=>'<button data-key="'+i.id+'" title="'+escape(i.id)+'">'+escape(i.id==='META'?'Meta':i.name)+'</button>').join('');
@@ -160,31 +206,40 @@
   function go(key){
     if(location.hash!=='#cds-'+key)history.pushState(history.state,'','#cds-'+key);
     $('notice').hidden=true;
-    $('coverage').open=false;
+    $('reasons').querySelector('[aria-current]')?.removeAttribute('aria-current');
     choose(key);
   }
   function anchor(){
+    $('reasons').querySelector('[aria-current]')?.removeAttribute('aria-current');
     $('notice').hidden=!!primary;
     if(!primary)$('notice').textContent='No qualifying 5Y CDS spreads · 暂无近期合格利差';
+    if(location.hash==='#cds-gaps'){
+      if($('detail').hidden||!$('issuer').children.length)choose(primary,false);
+      $('gaps').scrollIntoView();return;
+    }
     if(location.hash==='#cds-method'){if($('detail').hidden||!$('issuer').children.length)choose(primary,false);$('method').open=true;$('method').scrollIntoView();return;}
     const key=location.hash==='#cds-SHA'?'SHAZ':location.hash==='#cds-SPACEX'?'SPCX':location.hash.slice(5);
     if(location.hash.startsWith('#cds-')&&Object.hasOwn(names,key))choose(key);
     else {
       if(location.hash.startsWith('#cds-') && !document.getElementById(location.hash.slice(1))){
-        $('notice').hidden=false;
-        $('notice').textContent=(roster[key]?.name||'This name')+' · No current 5Y CDS spread. 暂无合格的近期利差。';
-        $('coverage').open=!!roster[key];
+        const gap=Object.hasOwn(gaps,key)?$('reasons').querySelector('[data-gap="'+key+'"]'):null;
+        $('notice').hidden=!!gap;
+        if(!gap)$('notice').textContent='No current 5Y CDS spread. 暂无合格的近期利差。';
         selected=null;
         cards();
         for(const b of $('switch').children)b.setAttribute('aria-pressed','false');
         $('detail').hidden=true;
+        if(gap){
+          gap.setAttribute('aria-current','location');
+          gap.closest('section').scrollIntoView({block:'center'});
+        }
         return;
       }
       choose(primary,false);
     }
   }
   window.addEventListener('hashchange',anchor);
-  for(const id of ['core','switch','roster'])$(id).onclick=e=>{const b=e.target.closest('[data-key]');if(b)go(b.dataset.key);};
+  for(const id of ['core','switch'])$(id).onclick=e=>{const b=e.target.closest('[data-key]');if(b)go(b.dataset.key);};
   $('detail').addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.months){
