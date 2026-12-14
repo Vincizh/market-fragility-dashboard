@@ -29,6 +29,27 @@ def upfront(**changes):
 
 
 class TestCDS(unittest.TestCase):
+    def test_current_per_measure(self):
+        rows = [{"d":"2026-12-06","trades":2,"reported":135,"reportedN":1,"pay":130,"payN":1},
+                {"d":"2026-12-07","trades":1,"pay":136,"payN":1},
+                {"d":"2026-12-13","trades":1}]
+        snap = {"series":{"ORCL":rows, "TSLA":rows, "CRWV":rows[:1], "NBIS":[]}}
+        active = c.current_view(snap, date(2026,12,14))
+        self.assertEqual(list(active["series"]), ["ORCL"])
+        self.assertEqual(active["series"]["ORCL"][0], {"d":"2026-12-06","trades":2,"pay":130,"payN":1})
+        self.assertIn("reported", rows[0])
+        self.assertFalse(c.current_view(snap, date(2026,12,21))["issuers"])
+
+    def test_neocloud_entry(self):
+        self.assertNotIn("TSLA", c.ISSUERS)
+        for key in ("CRWV","IREN","NBIS","NSCALE","LAMBDA","CRUSOE","SHAZ","FLUIDSTACK"):
+            name = c.ISSUERS[key]["reference"]
+            self.assertEqual(c.ISSUERS[key]["group"], "Neocloud")
+            row = trade(**{"Underlying Asset Name":name})
+            data = c.aggregate([row], date(2026,1,1), date(2026,12,13))
+            self.assertEqual(c.current_view({"series":data}, date(2026,12,14))["issuers"][0]["id"], key)
+        self.assertIsNone(c.identity(trade(**{"Underlying Asset Name":"Lambda Compute II LLC"})))
+
     def test_aliases(self):
         self.assertEqual(c.identity(trade(**{"Underlying Asset Name": "Coreweave;Inc."})), "CRWV")
         self.assertIsNone(c.identity(trade(**{"Underlying Asset Name": "Coreweave Financing DDTL V"})))

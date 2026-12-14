@@ -169,8 +169,7 @@ def build(source, dest, modules):
     assert crowd.select_one(".cot-fresh,.cot-stale"), "Missing COT boundary"
     # Preserve the detailed card even when FSI is unavailable.
     cds = json.loads((ROOT / ai_credit.OUTPUT).read_text())
-    cds["issuers"] = list(ai_credit.ISSUERS.values())
-    cds["asof"] = js_value(js, "today")
+    cds = ai_credit.current_view(cds, date.fromisoformat(js_value(js, "today")))
     cds_lag = (date.fromisoformat(cds["asof"]) - date.fromisoformat(cds["through"])).days
     cds_health = (f'<div class="related"><a href="ai-credit.html">AI Credit Stress · DTCC SEC ↗</a>'
                   f'<span>Separate feed · Through {cds["through"]} UTC · '

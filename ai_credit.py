@@ -16,20 +16,29 @@ import requests
 
 BASE = "https://kgc0418-tdw-data-0.s3.amazonaws.com/sec/eod"
 OUTPUT = Path("data/ai-credit.json")
-VERSION = 2
+VERSION = 3
+MAX_AGE = 7
 
 # Exact legal reference names, not a fuzzy ticker search. Related issuers
 # (Google LLC vs Alphabet, parent vs financing subsidiary) stay separate.
 GROUPS = {
     "Financing": [
         ("ORCL", "Oracle", "Oracle Corporation|Oracle Corp"),
-        ("CRWV", "CoreWeave", "CoreWeave Inc"),
         ("9984", "SoftBank Group", "SoftBank Group Corp|SoftBank Group Corporation"),
         ("SPACEX", "SpaceX", "Space Exploration Technologies Corp|Space Exploration Technologies Corporation"),
         ("OPENAI", "OpenAI", "OpenAI Group PBC|OpenAI LLC"),
+    ],
+    "Neocloud": [
+        ("CRWV", "CoreWeave", "CoreWeave Inc"),
         ("NBIS", "Nebius", "Nebius Group NV"),
-        ("APLD", "Applied Digital", "Applied Digital Corporation"),
         ("IREN", "IREN", "IREN Limited"),
+        ("NSCALE", "Nscale", "Nscale plc"),
+        ("NSCALE-GH", "Nscale Global Holdings", "Nscale Global Holdings Limited|Nscale Global Holdings Ltd"),
+        ("LAMBDA", "Lambda", "Lambda Inc"),
+        ("CRUSOE", "Crusoe", "Crusoe Technologies LLC"),
+        ("FLUIDSTACK", "Fluidstack", "Fluidstack Limited|Fluidstack Ltd"),
+        ("SHAZ", "SharonAI", "SharonAI Holdings Inc"),
+        ("BTDR", "Bitdeer", "Bitdeer Technologies Group"),
     ],
     "Cloud & platforms": [
         ("MSFT", "Microsoft", "Microsoft Corp|Microsoft Corporation"),
@@ -39,7 +48,6 @@ GROUPS = {
         ("GOOGLE", "Google LLC", "Google LLC"),
         ("IBM", "IBM", "International Business Machines Corp|International Business Machines Corporation"),
         ("AAPL", "Apple", "Apple Inc"),
-        ("TSLA", "Tesla", "Tesla Inc"),
         ("BABA", "Alibaba Group", "Alibaba Group Holding Limited|Alibaba Group Holding Ltd"),
         ("0700", "Tencent", "Tencent Holdings Ltd|Tencent Holdings Limited"),
         ("BIDU", "Baidu", "Baidu Inc"),
@@ -72,6 +80,10 @@ GROUPS = {
         ("ARW", "Arrow Electronics", "Arrow Electronics Inc"),
     ],
     "Data centers & networks": [
+        ("APLD", "Applied Digital", "Applied Digital Corporation"),
+        ("CORZ", "Core Scientific", "Core Scientific Inc"),
+        ("CIFR", "Cipher Digital", "Cipher Digital Inc"),
+        ("WULF", "TeraWulf", "TeraWulf Inc"),
         ("DLR", "Digital Realty Trust", "Digital Realty Trust Inc"),
         ("DLR-LP", "Digital Realty Trust LP", "Digital Realty Trust LP"),
         ("EQIX", "Equinix", "Equinix Inc"),
@@ -130,6 +142,25 @@ JPY = {"9984","NEC","6501","6758","NTT"}
 ISSUERS = {k: {"id": k, "name": n, "group": g, "ccy": "JPY" if k in JPY else "EUR" if k in EUR else "USD",
                "reference": a.split("|")[0]} for g, entries in GROUPS.items() for k, n, a in entries}
 ALIASES = {norm(alias): k for entries in GROUPS.values() for k, _, names in entries for alias in names.split("|")}
+
+
+def current_view(snapshot, asof):
+    """Only expose current series, without shortening their history or editing the cache."""
+    cutoff = (asof - timedelta(days=MAX_AGE)).isoformat()
+    series = {}
+    for key in ISSUERS:
+        points = snapshot["series"].get(key, [])
+        recent = [p for p in points if cutoff <= p["d"] <= asof.isoformat()]
+        if not recent:
+            continue
+        allowed = {"d", "trades"}
+        for field in ("reported", "pay", "receive"):
+            if any(p.get(field) is not None for p in recent):
+                allowed.update((field, field+"N"))
+        series[key] = [{k: v for k, v in p.items() if k in allowed}
+                       for p in points if p["d"] <= asof.isoformat()]
+    return {**snapshot, "series": series, "issuers": [ISSUERS[k] for k in series],
+            "asof": asof.isoformat(), "maxAge": MAX_AGE}
 
 
 def archive_url(day):

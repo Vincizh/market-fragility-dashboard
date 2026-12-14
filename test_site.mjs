@@ -85,25 +85,43 @@ try {
       if(route==='recovery.html') assert(await p.locator('.confirm-counter').isVisible());
       if(route==='health.html') assert(await p.locator('.health-table tr').count()>1);
       if(route==='ai-credit.html'){
-        assert.equal(await p.locator('#cds-core button').count(),3);
-        await p.locator('[data-key="CRWV"]').click();
-        await p.locator('[data-mode="pay"]').click();
-        assert(await p.locator('#cds-legend').innerText().then(x=>x.includes('receives')));
-        await p.locator('[data-mode="trades"]').click();
-        assert(await p.locator('#cds-plot svg path').count()>4);
-        await p.locator('[data-months="3"]').click();
-        await p.locator('#cds-basis').selectOption('trades');
-        await p.locator('#cds-q').fill('SoftBank');
-        await p.locator('[data-issuer="9984"]').click();
-        assert.match(await p.locator('#cds-issuer').innerText(),/SoftBank Group.*[\s\S]*JPY/);
-        await p.locator('#cds-issuer .pin').click();
-        await p.goto(base+'watchlist.html');
-        await p.locator('a[href="ai-credit.html#cds-9984"]').click();
-        await p.locator('#cds-issuer [data-pin="cds-9984"][aria-pressed="true"]').click();
-        await p.locator('#find').click();
-        await p.locator('#finder input').fill('NVDA CDS');
-        await p.keyboard.press('Enter');
-        await p.locator('#cds-issuer [data-pin="cds-NVDA"]').waitFor();
+        const {series,asof,issuers}=JSON.parse(await p.locator('#cds-data').textContent());
+        const active=(id,f)=>series[id]?.some(row=>row[f]!=null && Date.parse(asof)-Date.parse(row.d)<=7*86400000);
+        assert(!series.TSLA);
+        for(const f of ['reported','pay','receive','trades']){
+          await p.locator('#cds-basis').selectOption(f);
+          const ids=issuers.filter(i=>active(i.id,f)).map(i=>i.id);
+          assert.equal(parseInt(await p.locator('#cds-count').innerText()),ids.length);
+          const shown=await p.locator('[data-issuer]').evaluateAll(els=>els.map(e=>e.dataset.issuer));
+          assert.deepEqual(shown,ids.slice(0,15));
+          assert.doesNotMatch(await p.locator('#cds-rows').innerText(),/Stale|No data|Tesla/);
+        }
+        const core=['ORCL','CRWV','9984'].filter(k=>active(k,'reported')||active(k,'pay'));
+        assert.equal(await p.locator('#cds-core button').count(),core.length);
+        if(active('CRWV','pay')){
+          await p.locator('[data-key="CRWV"]').click();
+          await p.locator('[data-mode="pay"]').click();
+          assert(await p.locator('#cds-legend').innerText().then(x=>x.includes('receives')));
+          await p.locator('[data-mode="trades"]').click();
+          assert(await p.locator('#cds-plot svg path').count()>4);
+          await p.locator('[data-months="3"]').click();
+        }
+        if(issuers.length){
+          const target=issuers.find(i=>i.id==='9984')||issuers[0];
+          await p.locator('#cds-q').fill(target.name);
+          await p.locator('[data-issuer="'+target.id+'"]').click();
+          assert((await p.locator('#cds-issuer').innerText()).includes(target.ccy));
+          await p.locator('#cds-issuer .pin').click();
+          if(width===375)await p.locator('#menu').click();
+          await p.locator('nav a[href="watchlist.html"]').click();
+          await p.locator('a[href="ai-credit.html#cds-'+target.id+'"]').click();
+          await p.locator('#cds-issuer [data-pin="cds-'+target.id+'"][aria-pressed="true"]').click();
+          const search=issuers.find(i=>i.id==='NVDA')||issuers[0];
+          await p.locator('#find').click();
+          await p.locator('#finder input').fill(search.name+' '+search.id+' 5Y CDS');
+          await p.keyboard.press('Enter');
+          await p.locator('#cds-issuer [data-pin="cds-'+search.id+'"]').waitFor();
+        }
         await p.locator('#cds-method summary').click();
         assert(await p.locator('#cds-quality').isVisible());
       }

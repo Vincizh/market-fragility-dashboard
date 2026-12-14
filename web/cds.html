@@ -1,5 +1,6 @@
 <div id="cds">
   <div class="cds-meta"><span id="cds-through"></span><a href="#cds-method">Methodology · 口径说明 ↘</a></div>
+  <p id="cds-notice" role="status" hidden></p>
   <div id="cds-core"></div>
   <section id="cds-detail" class="box">
     <div class="cds-top">
@@ -35,19 +36,22 @@
       </div>
     </div>
     <div id="cds-table-note"></div>
+    <div id="cds-alternatives" role="status" hidden></div>
     <div class="cds-scroll"><table><thead id="cds-columns"></thead><tbody id="cds-rows"></tbody></table></div>
     <div id="cds-footer"></div>
   </section>
   <details class="box" id="cds-method">
     <summary>Methodology &amp; data quality · 数据质量与计算方法</summary>
     <p id="cds-quality"></p>
+    <p>Each view requires an observation no more than seven calendar days old at publication. The header counts reported spreads first, then model-only issuers. Fresh trades do not refresh old spreads. Active series retain their one-year history.</p>
+    <p>按发布日期逐项筛选，距当日超过七个自然日或没有数据的序列不展示。页首优先统计有直接披露的公司，其余有估算值的公司计入 model only。Neocloud 按独立参考实体筛选，不用项目贷款或可转债替代公司 CDS。</p>
     <h3>Single-name sample · 参考实体</h3>
     <p>DTCC SEC public credit files, grouped by UTC execution date. NEWT/TRAD only, corporate senior single names, 4.5–5.5 years remaining, quarterly 20th maturities. No packages, novations, explicit non-standard terms or indices. Only one settlement universe per entity, selected by notional currency. Names are matched to a fixed legal-entity alias list. Local labels identify the issuer family, not necessarily the listed parent as reference entity.</p>
     <p>以合约参考实体为准。母公司、经营子公司和融资实体不合并。电力、电信和信贷公司供研究对照，不代表对 AI 的实际敞口。没有匹配记录可能源于披露范围、名称、币种或期限限制。</p>
     <p>Corrections replace reports, errors remove them and revivals can restore them. Identical issuer, execution timestamp, maturity, amount, coupon, spread and upfront fields count once. Counts are screened public prints, not market volume. Identical trades may be collapsed. Late reports can revise earlier results.</p>
     <h3>Reported · 直接披露</h3>
     <p>Unweighted median of Spread-Leg 1. Notation 3 × 10,000; notation 4 in bp. Keep 10–10,000 bp. Reject ambiguous units and CoreWeave upfront trades with no fixed coupon. A fixed coupon is never used as the spread. One or two prints are flagged as thin. More than seven calendar days old is historical only.</p>
-    <p>采用当天合格成交的中位数，不是交易商收盘报价。单日不足三笔标为 Thin，超过七个自然日标为 Stale。无记录不补值，过期历史值只供回看。</p>
+    <p>采用当天合格成交的中位数，不是交易商收盘报价。单日不足三笔标为 Thin。无记录不补值。</p>
     <h3>Upfront model · 两个付款方向</h3>
     <p>Only when the spread field is blank: a positive UFRO payment in the same currency, uncapped notional and explicit 100 or 500 bp annual coupon. The public amount does not establish payment direction. Each point is a scenario, not an observed price, confidence interval or ISDA valuation. Either direction can be infeasible.</p>
     <p>以保护买方为准。金色代表买方支付，紫色代表买方收取。模型将预付款除以名义本金，按正负方向分别加上自上个季度付息日至成交次日的应计保费（ACT/360）。不根据公司名称或历史高低猜测付款方向。</p>
