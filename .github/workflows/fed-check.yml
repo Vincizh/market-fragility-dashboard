@@ -1,0 +1,50 @@
+name: Fed source audit
+on:
+  push:
+    paths: [.github/workflows/fed-check.yml]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Existing coverage and API checks
+        shell: python
+        run: |
+          import datetime as d, pathlib, re, json, urllib.request as u, os
+          out=open(os.environ['GITHUB_STEP_SUMMARY'],'a')
+          def log(*x): print(*x); print(*x,file=out)
+          for p in pathlib.Path('.').glob('*.py'):
+              for n,line in enumerate(p.read_text().splitlines(),1):
+                  hits=re.findall(r'088691|GLD|GC=F|TLT|MOVE|ECBASSETSW|DEXUSEU|DFII5|T5YIE|DV01|primary.dealer|securities.lending|/api/(?:soma|tsy|pd|seclending)|maturityDate|totalParAmtAccepted|spdrgoldshares',line,re.I)
+                  if hits: log('-',p,n,sorted(set(hits)))
+          today=d.datetime.now(d.timezone.utc).date()
+          wed=today-d.timedelta(days=(today.weekday()-2)%7)
+          failures=[]
+          def rows(x):
+              if isinstance(x,dict):
+                  yield x
+                  for v in x.values(): yield from rows(v)
+              elif isinstance(x,list):
+                  for v in x: yield from rows(v)
+          for name,urls in {'SOMA':[f'soma/tsy/get/all/asof/{wed-d.timedelta(weeks=i)}' for i in range(3)],'purchase':['tsy/all/results/summary/last/40'],'lending':['seclending/all/results/summary/last/10','seclending/all/results/last/10']}.items():
+              for path in urls:
+                  try:
+                      with u.urlopen('https://markets.newyorkfed.org/api/'+path+'.json',timeout=20) as r: data=json.load(r)
+                      a=list(rows(data))
+                      log('-',path,'sample keys',sorted(max(a,key=len))[:40])
+                      if name=='SOMA':
+                          b=[v for v in a if v.get('cusip') and v.get('maturityDate') and float(v['parValue'])>0]
+                          date=d.date.fromisoformat(path[-10:])
+                          assert len(b)>50 and all(d.date.fromisoformat(v['maturityDate'][:10])>=date for v in b)
+                      else:
+                          b=[v for v in a if v.get('operationDate') and (name!='purchase' or v.get('operationDirection')=='P') and float(v['totalParAmtAccepted'])>=0]
+                          date=max(d.date.fromisoformat(v['operationDate'][:10]) for v in b)
+                      assert 0<=(today-date).days<=14
+                      log('-',name,'schema sample OK',date,len(b)); break
+                  except Exception as e: log('-',path,type(e).__name__,str(e)[:120])
+              else: failures.append(name)
+          if failures: raise SystemExit('Needs review: '+str(failures))
