@@ -42,6 +42,9 @@ jobs:
                           for v in a:
                               if not v.get('operationDate') or (name=='purchase' and v.get('operationDirection')!='P'): continue
                               status=str(v.get('auctionStatus','')).strip().lower()
+                              if name=='lending' and str(v.get('operationType')).strip().lower()=='extensions':
+                                  log('-',name,'extension only',v['operationDate'],status,sorted(v))
+                                  continue
                               try: amount=float(v.get('totalParAmtAccepted'))
                               except (TypeError,ValueError): amount=math.nan
                               valid=math.isfinite(amount) and amount>=0
