@@ -1,0 +1,34 @@
+name: Publish dashboard
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish.yml]
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Generate Dashboard]
+    branches: [main]
+    types: [completed]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: dashboard-pages
+jobs:
+  publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - run: |
+          set -eu
+          test -s index.html
+          mkdir public
+          cp -R index.html watchlist.html funding.html liquidity.html credit.html rates.html positioning.html breadth.html volatility.html recovery.html calendar.html methods.html health.html ai-credit.html ui public/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
