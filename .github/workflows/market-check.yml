@@ -1,0 +1,51 @@
+name: Market source audit
+on:
+  push:
+    paths: [.github/workflows/market-check.yml]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install pandas requests openpyxl yfinance beautifulsoup4
+      - shell: python
+        run: |
+          import os,io,pathlib,re,requests,pandas as pd,yfinance as yf
+          from urllib.parse import urljoin,urlparse
+          from bs4 import BeautifulSoup
+          out=open(os.environ['GITHUB_STEP_SUMMARY'],'w')
+          def log(*a): print(*a); print('-',*a,file=out)
+          for p in pathlib.Path('.').glob('*.py'):
+              for i,s in enumerate(p.read_text().splitlines(),1):
+                  if re.search(r'GLD|MOVE|088691|ECBASSETSW|TLT|DEXUSEU|DFII5|T5YIE|spdrgoldshares',s): log(p,i,s.strip()[:140])
+          def get(url):
+              r=requests.get(url,timeout=25); r.raise_for_status(); return r
+          def check(k):
+              if k=='dealers':
+                  a=get('https://markets.newyorkfed.org/api/pd/list/timeseries.json').json()
+                  assert 'keyid' in str(a); return 'directory only',list(a)[:2] if isinstance(a,dict) else len(a)
+              if k=='COT':
+                  a=pd.DataFrame(get('https://publicreporting.cftc.gov/resource/72hh-3qpy.json?cftc_contract_market_code=088691&$order=report_date_as_yyyy_mm_dd%20DESC&$limit=260').json())
+                  a=a.set_index('report_date_as_yyyy_mm_dd'); x=(a.m_money_positions_long_all.astype(float)-a.m_money_positions_short_all.astype(float))/a.open_interest_all.astype(float); assert x.abs().le(1).all()
+              elif k=='SPDR':
+                  url='https://www.spdrgoldshares.com/usa/gld/'
+                  links=[urljoin(url,t['href']) for t in BeautifulSoup(get(url).content,'html.parser').select('a[href]') if '.xlsx' in t['href'].lower()]
+                  link=next((l for l in links if l.startswith('https://') and (urlparse(l).hostname or '').endswith('.spdrgoldshares.com') and 'gld' in l.lower()),None)
+                  if not link: raise ValueError('No static GLD archive link')
+                  a=pd.read_excel(io.BytesIO(get(link).content),header=None)
+                  i,j=next((i,j) for i,row in a.head(25).iterrows() for j,v in row.items() if 'tonne' in str(v).lower())
+                  x=pd.Series(pd.to_numeric(a.iloc[i+1:,j],errors='coerce').values,index=a.iloc[i+1:,0]); x=x[x>0]
+              elif k in ['GLD','TLT','^MOVE']: x=yf.Ticker(k).history(period='5y',auto_adjust=True).Close
+              else: x=pd.read_csv(io.BytesIO(get('https://fred.stlouisfed.org/graph/fredgraph.csv?id='+k).content),index_col=0).iloc[:,0]
+              x=pd.to_numeric(x,errors='coerce').dropna(); dates=pd.to_datetime(x.index,errors='coerce').dropna(); last=dates.max().date()
+              assert len(dates.unique())>=52 and 0<=(pd.Timestamp.now('UTC').date()-last).days<=(15 if k in ['COT','ECBASSETSW'] else 8), (last,len(dates))
+              return last,len(dates)
+          failed=[]
+          for k in 'ECBASSETSW DEXUSEU DFII5 T5YIE COT SPDR GLD TLT ^MOVE dealers'.split():
+              try: log(k,*check(k))
+              except Exception as e: log(k,'REVIEW',type(e).__name__,str(e)[:120]); failed.append(k)
+          if failed: raise SystemExit(str(failed))
